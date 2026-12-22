@@ -1,4 +1,3 @@
-# The registry of our crates (docs/crate-index.md): the one index string, the same everywhere. fs-blueprint reads
-# `catalog/settings.toml` with the one reader of fs-settings (registry `freesynergy`), no second parser in the tool.
+# The registry of our crates: the one index string, the same in every repo of the organisation.
 [registries.freesynergy]
 index = "https://github.com/FreeSynergy-Net/fs-crates"
