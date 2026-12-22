@@ -1,0 +1,12 @@
+[package]
+name = "fs-connection"
+description = "The module fs-module-connection of FreeSynergy: its catalog (the sheet's generated data); the kind's own code follows"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = ["freesynergy"]
+
+[dependencies]
