@@ -2,7 +2,7 @@
 
 What is left to complete this repo (English; public, no internal notes).
 
-- [ ] first landing: the branch `unreviewed/first-landing` is reviewed and landed
+- [x] first landing: the docs-only first head is reviewed and landed (main exists since 28.12.; no tag)
 - [ ] CN-0 stock: crates and platform facts for the first kinds (mail, Matrix, a git host), official pages only
 - [ ] extend the base crate `fs-kernel-connection` (already released, with `AddressRule`, `Fetch`, `LeaseRef`, `ByteCap`, `TimeCap`): `ServiceConnection`, `ServiceAccount`, the `Limiter` port; the old address rule in the events crate is deleted with no re-export
 - [ ] the account record as a sheet kind (holder, way, lease reference, status), with the owner-only rights rule
@@ -11,5 +11,5 @@ What is left to complete this repo (English; public, no internal notes).
 - [ ] canary row: the lease never appears in a log line, an error text or Debug output
 - [ ] human-only actions at the door: link a session, add a credential, switch a way, register a LOCAL service (pinned to one exact host:port, never the metadata or a link-local address)
 - [ ] one process per account for every leased way (never the person's OS user); a shared process only for the `public` way
-- [ ] limiter per (account, endpoint class) over `fs-lib-limiter`; a settings profile may only make a limit stricter
+- [ ] limiter per (account, endpoint class): the `Limiter` port of the base crate `fs-kernel-connection` (the card above), implemented inside this module (no new library crate); a settings profile may only make a limit stricter
 - [ ] full test and Opus review before V1 (security module)
