@@ -28,8 +28,11 @@ fn rig_sheet() -> std::path::PathBuf {
     let stand_in = "\n[[kinds]]\nkind = \"people\"\nai_access = \"no\"\nobject = \"Person\"\nnames = \"label\"\nlabel = \"stand-in.people\"\nsets = [{ \"set\" = \"records\", \"version\" = 1 }]\nfield = [\n  { name = \"label\", basic = \"text\", required = true, label = \"stand-in.people.label\" },\n]\n";
     let root = Path::new(env!("CARGO_TARGET_TMPDIR")).join("connection-account-rig");
     std::fs::create_dir_all(&root).expect("a directory for the rig");
-    std::fs::write(root.join("commands.toml"), format!("{sheet}{stand_in}"))
-        .expect("the rig sheet");
+    std::fs::write(
+        root.join("commands.toml"),
+        format!("format = \"fsp/1\"\nrole = \"module\"\n{sheet}{stand_in}"),
+    )
+    .expect("the rig sheet");
     root
 }
 
