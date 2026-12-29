@@ -134,7 +134,7 @@ async fn a_generic_update_cannot_write_the_columns_only_the_native_word_writes()
     let made = create_account(&rig.host, &rig.key, &args(&GOOD), &grant, T0 + 1)
         .await
         .expect("the native word writes holder and status");
-    for column in ["holder", "status", "penalisedUntil"] {
+    for column in ["holder", "status", "penalised-until"] {
         let refused = rig
             .host
             .update(
