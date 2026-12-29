@@ -18,6 +18,5 @@ fs-core-object-host.workspace = true
 fs-object.workspace = true
 
 [dev-dependencies]
-fs-core-contract.workspace = true
 fs-object-kit.workspace = true
 tokio.workspace = true

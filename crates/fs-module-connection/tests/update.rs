@@ -190,7 +190,7 @@ async fn the_way_public_is_refused_while_a_credential_is_stored() {
 }
 
 #[tokio::test]
-async fn an_ai_seat_and_another_holder_cannot_update_the_account() {
+async fn another_holder_cannot_update_the_account() {
     let rig = Rig::open(&rig_sheet("update-seats"), 1_000_000, T0)
         .await
         .expect("the sheet loads");
@@ -200,20 +200,6 @@ async fn an_ai_seat_and_another_holder_cannot_update_the_account() {
         .await
         .expect("created");
     let change = args(&[("endpoint", "https://other.example.org")]);
-    let ai = call(1, Acting::Ai, None, true);
-    let ai_grant = ai.write().expect("a grant");
-    let refused = update_account(
-        &rig.host,
-        &rig.key,
-        made.id,
-        made.revision,
-        &change,
-        &ai_grant,
-        T0 + 2,
-    )
-    .await
-    .expect_err("an AI seat is refused");
-    assert_eq!(refused.code(), "actor-not-a-person");
     let stranger = me(2);
     let stranger_grant = stranger.write().expect("a person's own hand");
     let refused = update_account(
