@@ -14,16 +14,12 @@ fn rig_sheet(test: &str) -> std::path::PathBuf {
     let sheet =
         std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../commands.toml"))
             .expect("the sheet is readable");
-    // The host of this head holds no basic type `key` (the sheet uses it for name, service and way): the rig reads them as text.
     let sheet = sheet
         .replace("\r\n", "\n")
-        .replace("basic = \"key\"", "basic = \"text\"")
-        // The host holds no base kind `Object` to extend (finding in the CHECKLIST): the rig drops the line.
-        .replace("extends = [\"Object\"]\n", "")
+        // The holder is filled by the host with the caller's id (`computed = "actor"`): the sheet gets the key with the native word's head.
         .replace(
-            "{ name = \"holder\", basic = \"reference\", target = \"Person\", required = true, read_only = true,",
-            // The host fills a `computed = \"actor\"` column with the caller's id as TEXT: it cannot be a reference column (finding in the CHECKLIST).
-            "{ name = \"holder\", basic = \"text\", required = true, read_only = true, computed = \"actor\",",
+            "{ name = \"holder\", basic = \"name\", required = true, read_only = true,",
+            "{ name = \"holder\", basic = \"name\", required = true, read_only = true, computed = \"actor\",",
         )
         .replace(
             "names = \"name\"\n",
