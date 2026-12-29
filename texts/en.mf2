@@ -10,3 +10,6 @@ account.platform-owner = Owner at the platform
 account.service = Kind of service
 account.status = Status
 account.way = Way (how we reach the service)
+account.cmd.link = Link this account
+account.param.id = The account
+account.param.credential = The credential reference (not needed for the way public)

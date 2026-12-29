@@ -84,7 +84,7 @@ struct WayFile {
 ///
 /// # Panics
 /// Never for the shipped file: a row proves that it reads and that every way is there once.
-fn ways() -> Vec<(String, bool)> {
+pub(crate) fn ways() -> Vec<(String, bool)> {
     toml::from_str::<WayFile>(WAYS)
         .expect("data/ways.toml is the module's own file")
         .way

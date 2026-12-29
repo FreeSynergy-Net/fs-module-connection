@@ -800,6 +800,7 @@ dependencies = [
  "fs-connection-contract",
  "fs-core-door-client",
  "fs-core-object-host",
+ "fs-core-value",
  "fs-object-kit",
  "serde",
  "tokio",

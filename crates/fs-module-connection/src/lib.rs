@@ -12,6 +12,7 @@
 mod address;
 mod create;
 mod handler;
+mod link;
 mod reason;
 mod redirect;
 mod resolve;
@@ -19,6 +20,7 @@ mod resolve;
 pub use address::judge;
 pub use create::{CreateRefusal, NewAccount, served_ways};
 pub use handler::{AccountCreateError, create_account};
+pub use link::{AccountLinkError, LinkRefusal, link_account};
 pub use reason::Reason;
 pub use redirect::{MAX_REDIRECTS, Origin, RedirectPolicy};
 pub use resolve::{Resolver, resolve_checked};

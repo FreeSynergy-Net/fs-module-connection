@@ -1,50 +1,17 @@
 //! The native word `account.create` on the real host of the object kit: a person creates an account, the holder is the caller,
 //! the status is `unlinked`, a refused argument writes nothing, and a stranger does not see the record.
 
-use std::path::Path;
+#[allow(
+    dead_code,
+    reason = "each rows file uses its part of the shared helpers"
+)]
+mod support;
 
 use fs_module_connection::create_account;
 use fs_object_kit::{Rig, me};
+use support::{args, rig_sheet};
 
 const T0: i64 = 1_794_823_200_000;
-
-/// The sheet of the module with the two keys the blueprint tool does not know yet (`computed = "actor"` on the holder, `word_written` on
-/// the kind) and a stand-in `Person` kind (another module's), written into a directory of the test.
-fn rig_sheet(test: &str) -> std::path::PathBuf {
-    let sheet =
-        std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../commands.toml"))
-            .expect("the sheet is readable");
-    // The host of this head holds no basic type `key` (the sheet uses it for name, service and way): the rig reads them as text.
-    let sheet = sheet
-        .replace("\r\n", "\n")
-        .replace("basic = \"key\"", "basic = \"text\"")
-        .replace(
-            "{ name = \"holder\", basic = \"reference\", target = \"Person\", required = true, read_only = true,",
-            "{ name = \"holder\", basic = \"reference\", target = \"Person\", required = true, read_only = true, computed = \"actor\",",
-        )
-        .replace(
-            "names = \"name\"\n",
-            "names = \"name\"\nword_written = [\"holder\", \"status\", \"penalisedUntil\"]\n",
-        );
-    assert!(sheet.contains("computed = \"actor\"") && sheet.contains("word_written"));
-    let stand_in = "\n[[kinds]]\nkind = \"people\"\nai_access = \"no\"\nobject = \"Person\"\nnames = \"label\"\nlabel = \"stand-in.people\"\nsets = [{ \"set\" = \"records\", \"version\" = 1 }]\nfield = [\n  { name = \"label\", basic = \"text\", required = true, label = \"stand-in.people.label\" },\n]\n";
-    let root =
-        Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("connection-account-rig-{test}"));
-    std::fs::create_dir_all(&root).expect("a directory for the rig");
-    std::fs::write(
-        root.join("commands.toml"),
-        format!("format = \"fsp/1\"\nrole = \"module\"\n{sheet}{stand_in}"),
-    )
-    .expect("the rig sheet");
-    root
-}
-
-fn args(pairs: &[(&str, &str)]) -> Vec<(String, String)> {
-    pairs
-        .iter()
-        .map(|(n, v)| ((*n).to_owned(), (*v).to_owned()))
-        .collect()
-}
 
 const GOOD: [(&str, &str); 4] = [
     ("name", "my-matrix"),
@@ -137,10 +104,17 @@ async fn the_name_is_unique_per_holder_and_two_creates_at_once_store_one() {
         create_account(&rig.host, &rig.key, &given, &grant, T0 + 1),
     );
     let (stored, refused): (Vec<_>, Vec<_>) = [first, second].into_iter().partition(Result::is_ok);
-    assert_eq!(stored.len(), 1, "exactly one of two parallel creates is stored");
+    assert_eq!(
+        stored.len(),
+        1,
+        "exactly one of two parallel creates is stored"
+    );
     assert_eq!(refused.len(), 1);
     assert_eq!(
-        refused[0].as_ref().expect_err("the second is refused").code(),
+        refused[0]
+            .as_ref()
+            .expect_err("the second is refused")
+            .code(),
         "value-taken"
     );
     // The same name later by the same holder is still taken; another holder may use the same name (their own index).
@@ -170,8 +144,7 @@ async fn a_platform_owner_that_is_gone_and_one_that_is_unseen_get_the_same_answe
         let mut with_owner = GOOD.to_vec();
         with_owner.push(("platformOwner", target));
         with_owner[0] = ("name", if n == 0 { "owner-a" } else { "owner-b" });
-        let result = create_account(&rig.host, &rig.key, &args(&with_owner), &grant, T0 + 1)
-            .await;
+        let result = create_account(&rig.host, &rig.key, &args(&with_owner), &grant, T0 + 1).await;
         codes.push(result.map(|_| ()).map_err(|e| e.code().to_owned()));
     }
     assert_eq!(
@@ -225,8 +198,14 @@ async fn the_holder_is_the_caller_and_the_record_belongs_to_that_same_person_onl
             .map(|(_, value)| value.clone())
     };
     let (holder_first, holder_second) = (holder(&row_first), holder(&row_second));
-    assert!(holder_first.is_some() && holder_second.is_some(), "the word writes the holder");
-    assert_ne!(holder_first, holder_second, "each holder is the caller of their own create");
+    assert!(
+        holder_first.is_some() && holder_second.is_some(),
+        "the word writes the holder"
+    );
+    assert_ne!(
+        holder_first, holder_second,
+        "each holder is the caller of their own create"
+    );
     for (id, stranger) in [(made_first.id, &second), (made_second.id, &first)] {
         assert_eq!(
             rig.host

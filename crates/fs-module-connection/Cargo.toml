@@ -15,6 +15,7 @@ toml.workspace = true
 fs-connection-contract.workspace = true
 fs-core-door-client.workspace = true
 fs-core-object-host.workspace = true
+fs-core-value.workspace = true
 
 [dev-dependencies]
 fs-object-kit.workspace = true

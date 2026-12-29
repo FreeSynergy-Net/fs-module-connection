@@ -12,7 +12,6 @@ form_source_level = 2
 # The rights rule of the whole package: only the holder's owner reads or writes (the rule itself is data of the door; the sheet only names it).
 rights = "owner-only"
 provides = ["account"]
-commands = []
 requires = [{ module = "person", required = true, at_least = "0.6.3" }]
 
 [[kinds]]
@@ -42,3 +41,27 @@ field = [
   { name = "status", basic = "choice", choices = ["unlinked", "ready", "paused", "penalised", "revoked", "broken"], required = true, read_only = true, label = "account.status" },
   { name = "penalisedUntil", basic = "dateTime", read_only = true, label = "account.penalised-until" },
 ]
+
+# The native word that leaves `unlinked`: the module check of the way (a credential unless the way is `public`) is in the module, the write is the
+# holder's own hand under the revision just read. Human-only like every change of the account; an AI or bot seat only USES an account.
+[[commands]]
+capability = "connection.account.link"
+object = "Account"
+activity = "Update"
+access = "write"
+call = "FormSource.invoke"
+label = "account.cmd.link"
+human_only = true
+
+[[commands.params]]
+path = "id"
+type = "text"
+required = true
+order = 1
+label = "account.param.id"
+
+[[commands.params]]
+path = "credential"
+type = "text"
+order = 2
+label = "account.param.credential"
