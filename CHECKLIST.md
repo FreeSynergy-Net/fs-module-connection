@@ -18,3 +18,7 @@ What is left to complete this repo (English; public, no internal notes).
 - [ ] the status of a new account: it is required and read only, so the native create word writes `unlinked`, with a row
 - [ ] `way` becomes a closed choice of the ways the kinds serve (`public` = no credential) once the served ways are known; until then it is a free key that no code acts on before the contract check
 - [ ] the kind `account` gets `word_written = ["holder", "status", "penalisedUntil"]` in the SAME head as the native create word (holder = the caller, never an argument; the status written `unlinked`) and once `fs-blueprint commands` knows the attribute (today it answers `unknown field word_written`); until then the generic create is not offered (`words` has no `create`) and nothing writes the three read-only fields
+- [ ] limiter K1: when the penalty mapping is built, cap a penalty time that comes from the service (`retry-after`) by a ceiling from the sheet, with a row
+- [ ] limiter K2: evict full idle buckets (the map grows by key and class without end)
+- [ ] limiter K3: the door card says how the `&mut Limiter` is shared (one lock, the order of `admit` and the send)
+- [ ] limiter K4: a sheet or profile change must not build a fresh `Limiter` with full buckets (that would loosen every limit by resetting it): carry the buckets over with the tokens capped at the new burst, with a row
