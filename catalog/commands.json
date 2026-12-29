@@ -8,37 +8,16 @@
   "kinds": [
     {
       "ai_access": "no",
-      "extends": [
-        "Object"
-      ],
+      "extends": [],
       "fields": [
         {
-          "basic": "objectId",
-          "label": "object.id",
-          "name": "id",
-          "read_only": true,
-          "required": true
-        },
-        {
-          "basic": "dateTime",
-          "label": "object.published",
-          "name": "published",
-          "read_only": true
-        },
-        {
-          "basic": "dateTime",
-          "label": "object.updated",
-          "name": "updated",
-          "read_only": true
-        },
-        {
-          "basic": "key",
+          "basic": "name",
           "label": "account.name",
           "name": "name",
           "required": true
         },
         {
-          "basic": "key",
+          "basic": "name",
           "label": "account.service",
           "name": "service",
           "required": true
@@ -50,21 +29,20 @@
           "required": true
         },
         {
-          "basic": "reference",
+          "basic": "name",
           "label": "account.holder",
           "name": "holder",
           "read_only": true,
-          "required": true,
-          "target": "Person"
+          "required": true
         },
         {
-          "basic": "key",
+          "basic": "name",
           "label": "account.way",
           "name": "way",
           "required": true
         },
         {
-          "basic": "key",
+          "basic": "name",
           "label": "account.credential",
           "name": "credential"
         },

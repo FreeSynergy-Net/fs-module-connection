@@ -20,7 +20,6 @@ kind = "account"
 object = "Account"
 names = "name"
 label = "account.account"
-extends = ["Object"]
 # update, delete into the trash, restore, purge, plus the reads they include; the versions keep the history of an endpoint or way change. No generic create: the holder is read only, so creating an account is the module's own native word (a card).
 sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.trash", "version" = 1 }, { "set" = "records.versions", "version" = 1 }]
 words = [
@@ -28,13 +27,13 @@ words = [
   { word = "delete", human_only = true, expect = "required", ask = "account.ask.delete" },
 ]
 field = [
-  { name = "name", basic = "key", required = true, label = "account.name" },
-  { name = "service", basic = "key", required = true, label = "account.service" },
+  { name = "name", basic = "name", required = true, label = "account.name" },
+  { name = "service", basic = "name", required = true, label = "account.service" },
   { name = "endpoint", basic = "text", required = true, label = "account.endpoint" },
-  # The holder is a PERSON (a rights field names the exact kind; a group-held account is a later decision) and read only: a generic update cannot move an account and its credential to another person. Creating an account therefore needs the module's own native word (a card), not the generic create.
-  { name = "holder", basic = "reference", target = "Person", required = true, read_only = true, label = "account.holder" },
-  { name = "way", basic = "key", required = true, label = "account.way" },
-  { name = "credential", basic = "key", label = "account.credential" },
+  # The holder is the caller's id as text, filled by the host (the host's closed name type; the owner-only sight runs on the host's owner column; a group-held account is a later decision) and read only: a generic update cannot move an account and its credential to another person. Creating an account therefore needs the module's own native word (a card), not the generic create.
+  { name = "holder", basic = "name", required = true, read_only = true, label = "account.holder" },
+  { name = "way", basic = "name", required = true, label = "account.way" },
+  { name = "credential", basic = "name", label = "account.credential" },
   # Shown only (the human who owns the bot or group at the platform); no right depends on it.
   { name = "platformOwner", basic = "reference", target = "Actor", label = "account.platform-owner" },
   { name = "status", basic = "choice", choices = ["unlinked", "ready", "paused", "penalised", "revoked", "broken"], required = true, read_only = true, label = "account.status" },
