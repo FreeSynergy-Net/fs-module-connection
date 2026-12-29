@@ -161,3 +161,38 @@ fn the_words_are_stable() {
     assert_eq!(CreateRefusal::Endpoint.word(), "account-create-endpoint");
     assert_eq!(CreateRefusal::Way.to_string(), "account-create-way");
 }
+
+#[test]
+fn the_data_file_reads_and_every_way_is_there_exactly_once() {
+    let ways = fs_module_connection::served_ways();
+    let mut words: Vec<&str> = ways.iter().map(|(w, _)| w.as_str()).collect();
+    words.sort_unstable();
+    assert_eq!(words, ["bot", "public", "setup", "user"]);
+    assert_eq!(ways.iter().filter(|(_, needs)| !needs).count(), 1);
+    assert!(ways.iter().any(|(w, needs)| w == "public" && !needs));
+}
+
+#[test]
+fn the_stored_endpoint_is_the_canonical_text_of_the_parts() {
+    let endpoint = |text: &'static str| {
+        NewAccount::check(&args(&with("endpoint", text)))
+            .expect("good")
+            .given()
+            .into_iter()
+            .find(|(n, _)| n == "endpoint")
+            .map(|(_, v)| v)
+            .expect("the endpoint column")
+    };
+    assert_eq!(
+        endpoint("HTTPS://Matrix.Example.org:443/a?x=1"),
+        "https://matrix.example.org/a?x=1"
+    );
+    assert_eq!(
+        endpoint("https://matrix.example.org:8448"),
+        "https://matrix.example.org:8448"
+    );
+    assert_eq!(
+        endpoint("https://matrix.example.org"),
+        "https://matrix.example.org"
+    );
+}

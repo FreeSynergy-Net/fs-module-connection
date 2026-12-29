@@ -66,19 +66,49 @@ impl fmt::Display for CreateRefusal {
 
 impl std::error::Error for CreateRefusal {}
 
-/// The ways served and whether each needs a credential, read from the data file.
-fn ways() -> impl Iterator<Item = (&'static str, bool)> {
-    let mut word = "";
-    WAYS.lines().filter_map(move |line| {
-        let line = line.trim();
-        if let Some(value) = line.strip_prefix("word = ") {
-            word = value.trim_matches('"');
-            None
-        } else {
-            line.strip_prefix("credential = ")
-                .map(|needs| (word, needs == "true"))
-        }
-    })
+/// One served way as the data file says it: both keys are required, no other key exists.
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct WayRow {
+    word: String,
+    credential: bool,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct WayFile {
+    way: Vec<WayRow>,
+}
+
+/// The ways served and whether each needs a credential, read from the data file with a real TOML reader.
+///
+/// # Panics
+/// Never for the shipped file: a row proves that it reads and that every way is there once.
+fn ways() -> Vec<(String, bool)> {
+    toml::from_str::<WayFile>(WAYS)
+        .expect("data/ways.toml is the module's own file")
+        .way
+        .into_iter()
+        .map(|row| (row.word, row.credential))
+        .collect()
+}
+
+/// The canonical text of a checked endpoint: `https://host[:port]path` from the parsed parts (the scheme is always https, the host is lower case,
+/// the default port is left out, the path and query are as written).
+fn canonical(endpoint: &ServiceEndpoint) -> String {
+    let (host, port, path) = (endpoint.host(), endpoint.port(), endpoint.path());
+    if port == 443 {
+        format!("https://{host}{path}")
+    } else {
+        format!("https://{host}:{port}{path}")
+    }
+}
+
+/// The ways served, for a row that proves the data file (every way once).
+#[doc(hidden)]
+#[must_use]
+pub fn served_ways() -> Vec<(String, bool)> {
+    ways()
 }
 
 /// A new account as the word makes it: checked values, no holder, no status, no credential.
@@ -87,7 +117,7 @@ pub struct NewAccount {
     name: AccountId,
     service: ServiceKind,
     endpoint: ServiceEndpoint,
-    // The text exactly as it passed the contract's parse: what the host stores.
+    // The canonical text of the parsed parts (lower-case host, no default port): what the host stores.
     endpoint_text: String,
     way: WayName,
     needs_credential: bool,
@@ -130,11 +160,12 @@ impl NewAccount {
         let way_text = way;
         let way = WayName::parse(way_text).map_err(|_| CreateRefusal::Way)?;
         let needs_credential = ways()
-            .find(|(served, _)| *served == way_text)
+            .into_iter()
+            .find(|(served, _)| served == way_text)
             .map(|(_, needs)| needs)
             .ok_or(CreateRefusal::Way)?;
-        let endpoint_text = endpoint.to_owned();
         let endpoint = ServiceEndpoint::parse(endpoint).map_err(|_| CreateRefusal::Endpoint)?;
+        let endpoint_text = canonical(&endpoint);
         let platform_owner = match owner {
             None => None,
             Some(text)
