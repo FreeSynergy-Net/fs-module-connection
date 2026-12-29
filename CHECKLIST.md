@@ -23,3 +23,5 @@ What is left to complete this repo (English; public, no internal notes).
 - [ ] limiter K3: the door card says how the `&mut Limiter` is shared (one lock, the order of `admit` and the send)
 - [ ] limiter K4: a sheet or profile change must not build a fresh `Limiter` with full buckets (that would loosen every limit by resetting it): carry the buckets over with the tokens capped at the new burst, with a row
 - [ ] 29.12. The holder lost its Person reference target: when `computed = "actor"` and `word_written` come, the holder must be COMPUTED from the stamp (never given) and equal the owner column, with a row; until then no rights decision may read the holder (only the owner column).
+- [ ] swap the git revision dependency on `fs-connection-contract` for the registry version once the contract has its first tag
+- [ ] the `Transport` adapter of the client head: connects only to the judged list, opens the lease for this exchange only and sends it to the account's host only, keeps proxies off, TLS on with SNI = the origin host, bounds the reply in bytes and time
