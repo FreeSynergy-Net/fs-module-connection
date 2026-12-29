@@ -1,0 +1,17 @@
+# The ways of an account that this module serves (a closed choice, data not code): what a way means is data of the kind of service.
+# `credential = false` means the way needs no credential (the account can leave `unlinked` without one).
+[[way]]
+word = "public"
+credential = false
+
+[[way]]
+word = "bot"
+credential = true
+
+[[way]]
+word = "user"
+credential = true
+
+[[way]]
+word = "setup"
+credential = true

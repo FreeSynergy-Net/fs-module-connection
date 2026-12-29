@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The arguments of the native word `account.create`, checked (`NewAccount`, `CreateRefusal`): closed words that never hold the input, the closed choice of ways as data, no holder, status or credential argument.
+
 Version = tag.
 
 ## 0.1.0
