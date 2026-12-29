@@ -716,7 +716,7 @@ dependencies = [
 [[package]]
 name = "fs-core-object-host"
 version = "0.9.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-core-object?rev=7208e5ecfcc2ab2c50ab52bd459c5d37a9fcdf51#7208e5ecfcc2ab2c50ab52bd459c5d37a9fcdf51"
+source = "git+https://github.com/FreeSynergy-Net/fs-core-object?rev=09fe2b897b773056b94b718a00b2e6b27164c443#09fe2b897b773056b94b718a00b2e6b27164c443"
 dependencies = [
  "fs-core-contract",
  "fs-core-door-client",
@@ -763,7 +763,7 @@ dependencies = [
 [[package]]
 name = "fs-format-fsp"
 version = "0.1.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-format-fsp?rev=4af3f544396052fdd83a497c4db124d2b99d188e#4af3f544396052fdd83a497c4db124d2b99d188e"
+source = "git+https://github.com/FreeSynergy-Net/fs-format-fsp?rev=7cd0445d17d3f18b868e9cee5e6852e891065bb1#7cd0445d17d3f18b868e9cee5e6852e891065bb1"
 dependencies = [
  "fs-core-command",
  "fs-core-format",
@@ -809,7 +809,7 @@ dependencies = [
 [[package]]
 name = "fs-object"
 version = "0.9.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-core-object?rev=7208e5ecfcc2ab2c50ab52bd459c5d37a9fcdf51#7208e5ecfcc2ab2c50ab52bd459c5d37a9fcdf51"
+source = "git+https://github.com/FreeSynergy-Net/fs-core-object?rev=09fe2b897b773056b94b718a00b2e6b27164c443#09fe2b897b773056b94b718a00b2e6b27164c443"
 dependencies = [
  "fs-core-time",
  "fs-core-value",
@@ -820,7 +820,7 @@ dependencies = [
 [[package]]
 name = "fs-object-kit"
 version = "0.9.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-core-object?rev=7208e5ecfcc2ab2c50ab52bd459c5d37a9fcdf51#7208e5ecfcc2ab2c50ab52bd459c5d37a9fcdf51"
+source = "git+https://github.com/FreeSynergy-Net/fs-core-object?rev=09fe2b897b773056b94b718a00b2e6b27164c443#09fe2b897b773056b94b718a00b2e6b27164c443"
 dependencies = [
  "ed25519-dalek",
  "fs-core-connector",
@@ -847,7 +847,7 @@ dependencies = [
 [[package]]
 name = "fs-objects"
 version = "0.9.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-core-object?rev=7208e5ecfcc2ab2c50ab52bd459c5d37a9fcdf51#7208e5ecfcc2ab2c50ab52bd459c5d37a9fcdf51"
+source = "git+https://github.com/FreeSynergy-Net/fs-core-object?rev=09fe2b897b773056b94b718a00b2e6b27164c443#09fe2b897b773056b94b718a00b2e6b27164c443"
 dependencies = [
  "base64",
  "chrono",
