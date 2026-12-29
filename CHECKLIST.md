@@ -15,3 +15,5 @@ What is left to complete this repo (English; public, no internal notes).
 - [ ] full test and Opus review before V1 (security module)
 - [ ] client head rows: the client connects only to the list `resolve_checked` returned, re-resolves and judges EVERY allowed redirect hop (a name can rebind between two hops), and sets SNI to the origin host
 - [ ] hosts are stored as punycode (ASCII) before `Origin::new`; the endpoint of the contract already refuses anything else
+- [ ] the status of a new account: it is required and read only, so the native create word writes `unlinked`, with a row
+- [ ] `way` becomes a closed choice of the ways the kinds serve (`public` = no credential) once the served ways are known; until then it is a free key that no code acts on before the contract check
