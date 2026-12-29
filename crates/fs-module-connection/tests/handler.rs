@@ -10,12 +10,14 @@ const T0: i64 = 1_794_823_200_000;
 
 /// The sheet of the module with the two keys the blueprint tool does not know yet (`computed = "actor"` on the holder, `word_written` on
 /// the kind) and a stand-in `Person` kind (another module's), written into a directory of the test.
-fn rig_sheet() -> std::path::PathBuf {
+fn rig_sheet(test: &str) -> std::path::PathBuf {
     let sheet =
         std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../commands.toml"))
             .expect("the sheet is readable");
+    // The host of this head holds no basic type `key` (the sheet uses it for name, service and way): the rig reads them as text.
     let sheet = sheet
         .replace("\r\n", "\n")
+        .replace("basic = \"key\"", "basic = \"text\"")
         .replace(
             "{ name = \"holder\", basic = \"reference\", target = \"Person\", required = true, read_only = true,",
             "{ name = \"holder\", basic = \"reference\", target = \"Person\", required = true, read_only = true, computed = \"actor\",",
@@ -26,7 +28,8 @@ fn rig_sheet() -> std::path::PathBuf {
         );
     assert!(sheet.contains("computed = \"actor\"") && sheet.contains("word_written"));
     let stand_in = "\n[[kinds]]\nkind = \"people\"\nai_access = \"no\"\nobject = \"Person\"\nnames = \"label\"\nlabel = \"stand-in.people\"\nsets = [{ \"set\" = \"records\", \"version\" = 1 }]\nfield = [\n  { name = \"label\", basic = \"text\", required = true, label = \"stand-in.people.label\" },\n]\n";
-    let root = Path::new(env!("CARGO_TARGET_TMPDIR")).join("connection-account-rig");
+    let root =
+        Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("connection-account-rig-{test}"));
     std::fs::create_dir_all(&root).expect("a directory for the rig");
     std::fs::write(
         root.join("commands.toml"),
@@ -52,7 +55,7 @@ const GOOD: [(&str, &str); 4] = [
 
 #[tokio::test]
 async fn a_person_creates_an_account_that_is_theirs_and_unlinked() {
-    let rig = Rig::open(&rig_sheet(), 1_000_000, T0)
+    let rig = Rig::open(&rig_sheet("creates"), 1_000_000, T0)
         .await
         .expect("the sheet loads");
     let owner = me(1);
@@ -73,7 +76,7 @@ async fn a_person_creates_an_account_that_is_theirs_and_unlinked() {
 
 #[tokio::test]
 async fn a_refused_argument_writes_nothing_and_holder_is_no_argument() {
-    let rig = Rig::open(&rig_sheet(), 1_000_000, T0)
+    let rig = Rig::open(&rig_sheet("refused"), 1_000_000, T0)
         .await
         .expect("the sheet loads");
     let owner = me(1);
@@ -98,7 +101,7 @@ async fn a_refused_argument_writes_nothing_and_holder_is_no_argument() {
 
 #[tokio::test]
 async fn a_generic_create_of_an_account_is_refused() {
-    let rig = Rig::open(&rig_sheet(), 1_000_000, T0)
+    let rig = Rig::open(&rig_sheet("generic"), 1_000_000, T0)
         .await
         .expect("the sheet loads");
     let person = me(1);
