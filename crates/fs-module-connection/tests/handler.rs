@@ -18,6 +18,8 @@ fn rig_sheet(test: &str) -> std::path::PathBuf {
     let sheet = sheet
         .replace("\r\n", "\n")
         .replace("basic = \"key\"", "basic = \"text\"")
+        // The host holds no base kind `Object` to extend (finding in the CHECKLIST): the rig drops the line.
+        .replace("extends = [\"Object\"]\n", "")
         .replace(
             "{ name = \"holder\", basic = \"reference\", target = \"Person\", required = true, read_only = true,",
             // The host fills a `computed = \"actor\"` column with the caller's id as TEXT: it cannot be a reference column (finding in the CHECKLIST).
