@@ -1,8 +1,20 @@
 //! `fs-module-connection`: the native module that holds our accounts at outside services and is the one door every call to the
-//! outside goes through (account records, the holder's consent, limits, the egress checks). No code yet: see `CHECKLIST.md`.
+//! outside goes through (account records, the holder's consent, limits, the egress checks). The egress core is here: the judge of a
+//! resolved address, the resolver port with the whole-answer rule, and the redirect rule. The account records and the client that
+//! opens the connection come with their own heads: see `CHECKLIST.md`.
 //!
-//! Pattern: Ports and Adapters - the kernel owns the connection port (`fs-kernel-connection`); this module is the one server that
-//! answers it. Not published (`publish = false`) until it has code of its own.
+//! Pattern: Ports and Adapters - the module is the one server that answers the egress door of the connection contract; the
+//! resolver is a port the door owns (a fake in the tests, the system resolver in the client head).
 
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]
+
+mod address;
+mod reason;
+mod redirect;
+mod resolve;
+
+pub use address::judge;
+pub use reason::Reason;
+pub use redirect::{MAX_REDIRECTS, Origin, RedirectPolicy};
+pub use resolve::{Resolver, resolve_checked};

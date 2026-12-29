@@ -7,3 +7,4 @@ Version = tag.
 Working version, only lightly tested, may change.
 
 - First version (written with AI help, Claude Sonnet 5.5): the empty module repo with its CI callers and a workspace; the sheet follows.
+- The egress core, offline and without a network client: the judge of a resolved address (every non-public range, also the cloud metadata address and every address that embeds another one), the resolver port with the whole-answer rule (one refused address refuses the request, an empty answer is `Unresolved`) and the redirect rule (same scheme, host and port only, ceiling 3, never raised by data). Closed refusal codes `url.private`, `url.resolve`, `url.redirect`.

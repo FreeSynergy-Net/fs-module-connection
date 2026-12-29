@@ -1,6 +1,6 @@
 [package]
 name = "fs-module-connection"
-description = "The native module of FreeSynergy that holds our accounts at outside services and is the one egress door for every call to the outside (no code yet)"
+description = "The native module of FreeSynergy that holds our accounts at outside services and is the one egress door for every call to the outside"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
