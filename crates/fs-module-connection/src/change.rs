@@ -13,7 +13,7 @@ use crate::create::{checked_endpoint, served_way};
 /// The names of the arguments of the word.
 const ARGUMENTS: [&str; 3] = ["service", "endpoint", "way"];
 
-/// A checked change of an account: at least one of service, endpoint and way; the status goes back to `unlinked`.
+/// A checked change of an account: at least one of service, endpoint and way; the status goes back to `unlinked`, and a way without a credential clears a stored credential reference.
 #[derive(Clone, PartialEq, Eq)]
 pub struct ChangedAccount {
     columns: Vec<(String, String)>,
@@ -53,8 +53,12 @@ impl ChangedAccount {
             columns.push(("service".to_owned(), service.as_str().to_owned()));
         }
         if let Some(text) = way {
-            let (way, _) = served_way(text)?;
+            let (way, needs_credential) = served_way(text)?;
             columns.push(("way".to_owned(), way.as_str().to_owned()));
+            if !needs_credential {
+                // A way without a credential (`public`) keeps none: a stored reference is cleared in the same write.
+                columns.push(("credential".to_owned(), String::new()));
+            }
         }
         if let Some(text) = endpoint {
             let (_, canonical) = checked_endpoint(text)?;

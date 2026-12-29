@@ -34,7 +34,7 @@ field = [
   # The holder is the caller's id as text, filled by the host (the host's closed name type; the owner-only sight runs on the host's owner column; a group-held account is a later decision) and read only: a generic update cannot move an account and its credential to another person. Creating an account therefore needs the module's own native word (a card), not the generic create.
   { name = "holder", basic = "name", required = true, read_only = true, label = "account.holder" },
   { name = "way", basic = "name", required = true, read_only = true, label = "account.way" },
-  { name = "credential", basic = "name", label = "account.credential" },
+  { name = "credential", basic = "name", read_only = true, label = "account.credential" },
   # Shown only (the human who owns the bot or group at the platform); no right depends on it.
   { name = "platformOwner", basic = "reference", target = "Actor", label = "account.platform-owner" },
   { name = "status", basic = "choice", choices = ["unlinked", "ready", "paused", "penalised", "revoked", "broken"], required = true, read_only = true, label = "account.status" },

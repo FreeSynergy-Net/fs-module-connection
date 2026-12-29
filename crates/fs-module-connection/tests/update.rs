@@ -4,8 +4,9 @@
 mod common;
 
 use common::{GOOD, T0, args, rig_sheet};
+use fs_core_contract::Acting;
 use fs_module_connection::{create_account, update_account};
-use fs_object_kit::{Rig, me};
+use fs_object_kit::{Rig, call, me};
 
 fn value<'a>(values: &'a [(String, String)], name: &str) -> &'a str {
     values
@@ -24,7 +25,7 @@ async fn a_generic_update_of_the_endpoint_is_refused() {
     let made = create_account(&rig.host, &rig.key, &args(&GOOD), &grant, T0 + 1)
         .await
         .expect("created");
-    for column in ["endpoint", "way", "service"] {
+    for column in ["endpoint", "way", "service", "credential"] {
         let refused = rig
             .host
             .update(
@@ -137,5 +138,99 @@ async fn a_valid_change_moves_a_ready_account_back_to_unlinked() {
     assert_eq!(
         value(&row.values, "endpoint"),
         "https://other.example.org/api"
+    );
+}
+
+#[tokio::test]
+async fn the_way_public_clears_a_stored_credential_in_the_same_write() {
+    let rig = Rig::open(&rig_sheet("update-public"), 1_000_000, T0)
+        .await
+        .expect("the sheet loads");
+    let owner = me(1);
+    let grant = owner.write().expect("a person's own hand");
+    let made = create_account(&rig.host, &rig.key, &args(&GOOD), &grant, T0 + 1)
+        .await
+        .expect("created");
+    // A credential reference is written by the module's own word (a later card); the rig writes it as the module.
+    let with_credential = rig
+        .host
+        .module_write_update(
+            "Account",
+            made.id,
+            &rig.key,
+            made.revision,
+            &args(&[("credential", "my-secret-ref"), ("status", "ready")]),
+            &grant,
+            T0 + 2,
+        )
+        .await
+        .expect("credential written");
+    update_account(
+        &rig.host,
+        &rig.key,
+        made.id,
+        with_credential.revision,
+        &args(&[("way", "public")]),
+        &grant,
+        T0 + 3,
+    )
+    .await
+    .expect("the way public is written");
+    let row = rig
+        .host
+        .get("Account", made.id, &owner)
+        .await
+        .expect("seen");
+    assert_eq!(value(&row.values, "way"), "public");
+    assert_eq!(
+        value(&row.values, "credential"),
+        "",
+        "the reference is cleared"
+    );
+    assert_eq!(value(&row.values, "status"), "unlinked");
+}
+
+#[tokio::test]
+async fn an_ai_seat_and_another_holder_cannot_update_the_account() {
+    let rig = Rig::open(&rig_sheet("update-seats"), 1_000_000, T0)
+        .await
+        .expect("the sheet loads");
+    let owner = me(1);
+    let grant = owner.write().expect("a person's own hand");
+    let made = create_account(&rig.host, &rig.key, &args(&GOOD), &grant, T0 + 1)
+        .await
+        .expect("created");
+    let change = args(&[("endpoint", "https://other.example.org")]);
+    let ai = call(1, Acting::Ai, None, true);
+    let ai_grant = ai.write().expect("a grant");
+    let refused = update_account(
+        &rig.host,
+        &rig.key,
+        made.id,
+        made.revision,
+        &change,
+        &ai_grant,
+        T0 + 2,
+    )
+    .await
+    .expect_err("an AI seat is refused");
+    assert_eq!(refused.code(), "actor-not-a-person");
+    let stranger = me(2);
+    let stranger_grant = stranger.write().expect("a person's own hand");
+    let refused = update_account(
+        &rig.host,
+        &rig.key,
+        made.id,
+        made.revision,
+        &change,
+        &stranger_grant,
+        T0 + 2,
+    )
+    .await
+    .expect_err("another holder's account is unseen");
+    assert_eq!(
+        refused.code(),
+        "record-unseen",
+        "no oracle: unseen and missing answer alike"
     );
 }
