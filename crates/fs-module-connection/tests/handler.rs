@@ -4,8 +4,8 @@
 mod common;
 
 use common::{GOOD, T0, args, rig_sheet};
+use fs_core_objects_kit::{Rig, me};
 use fs_module_connection::create_account;
-use fs_object_kit::{Rig, me};
 
 #[tokio::test]
 async fn a_person_creates_an_account_that_is_theirs_and_unlinked() {

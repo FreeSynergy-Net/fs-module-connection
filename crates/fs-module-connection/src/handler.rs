@@ -7,9 +7,9 @@
 
 use std::fmt;
 
-use fs_core_door_client::WriteGrant;
-use fs_core_object_host::{Created, ModuleKey, ObjectHost, Refusal};
-use fs_object::ObjectId;
+use fs_core_objects::ObjectId;
+use fs_core_objects_host::{Created, ModuleKey, ObjectHost, Refusal};
+use fs_door_client::WriteGrant;
 
 use crate::{ChangedAccount, CreateRefusal, NewAccount};
 

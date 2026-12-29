@@ -13,10 +13,10 @@ publish = false
 serde.workspace = true
 toml.workspace = true
 fs-connection-contract.workspace = true
-fs-core-door-client.workspace = true
-fs-core-object-host.workspace = true
-fs-object.workspace = true
+fs-door-client.workspace = true
+fs-core-objects-host.workspace = true
+fs-core-objects.workspace = true
 
 [dev-dependencies]
-fs-object-kit.workspace = true
+fs-core-objects-kit.workspace = true
 tokio.workspace = true
