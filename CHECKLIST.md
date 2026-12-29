@@ -13,3 +13,5 @@ What is left to complete this repo (English; public, no internal notes).
 - [ ] one process per account for every leased way (never the person's OS user); a shared process only for the `public` way
 - [ ] limiter per (account, endpoint class): the `Limiter` port of the base crate `fs-kernel-connection` (the card above), implemented inside this module (no new library crate); a settings profile may only make a limit stricter
 - [ ] full test and Opus review before V1 (security module)
+- [ ] client head rows: the client connects only to the list `resolve_checked` returned, re-resolves and judges EVERY allowed redirect hop (a name can rebind between two hops), and sets SNI to the origin host
+- [ ] hosts are stored as punycode (ASCII) before `Origin::new`; the endpoint of the contract already refuses anything else

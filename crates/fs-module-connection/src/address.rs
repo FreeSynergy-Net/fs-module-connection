@@ -48,8 +48,7 @@ fn public_v6(address: Ipv6Addr) -> bool {
     if s[0] & 0xe000 != 0x2000 {
         return false;
     }
-    let refused = s[0] == 0x2001 && (s[1] == 0 // Teredo and 2001::/32
-            || (s[1] == 2 && s[2] == 0) // benchmarking
+    let refused = s[0] == 0x2001 && (s[1] < 0x0200 // 2001::/23: the IETF protocol blocks (Teredo, benchmarking, ORCHID, ...) are not global
             || s[1] == 0x0db8) // documentation
         || s[0] == 0x2002 // 6to4 embeds an IPv4 address
         || (s[0] == 0x3fff && s[1] <= 0x0fff); // documentation 3fff::/20

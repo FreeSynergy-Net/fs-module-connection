@@ -150,13 +150,17 @@ fn refuses_ipv6_that_is_not_global_unicast() {
 }
 
 #[test]
-fn refuses_ipv6_documentation_teredo_6to4_and_benchmarking() {
+fn refuses_ipv6_documentation_the_iana_blocks_and_6to4() {
     for text in [
         "2001:db8::1",
         "2001:db8:ffff::1",
         "2001::1",
         "2001:0:ffff::1",
         "2001:2::1",
+        "2001:10::1",
+        "2001:1::1",
+        "2001:3::1",
+        "2001:1ff:ffff::1",
         "2002::1",
         "2002:7f00:1::1",
         "3fff::1",
@@ -165,8 +169,8 @@ fn refuses_ipv6_documentation_teredo_6to4_and_benchmarking() {
         refused(text);
     }
     for text in [
-        "2001:1::1",
-        "2001:3::1",
+        "2001:200::1",
+        "2001:201::1",
         "2001:db7::1",
         "2001:db9::1",
         "3fff:1000::1",
