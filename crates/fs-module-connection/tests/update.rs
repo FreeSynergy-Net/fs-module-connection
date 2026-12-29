@@ -4,9 +4,8 @@
 mod common;
 
 use common::{GOOD, T0, args, rig_sheet};
-use fs_core_contract::Acting;
 use fs_module_connection::{create_account, update_account};
-use fs_object_kit::{Rig, call, me};
+use fs_object_kit::{Rig, me};
 
 fn value<'a>(values: &'a [(String, String)], name: &str) -> &'a str {
     values
