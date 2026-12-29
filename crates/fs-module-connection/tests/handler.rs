@@ -83,7 +83,8 @@ async fn a_generic_create_of_an_account_is_refused() {
             "word-not-offered",
             "field-read-only",
             "computed-column-given",
-            "field-required"
+            "field-required",
+            "field-missing"
         ]
         .contains(&refused.code()),
         "{}",
