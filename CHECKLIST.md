@@ -15,3 +15,5 @@ What is left to complete this repo (English; public, no internal notes).
 - [ ] full test and Opus review before V1 (security module)
 - [ ] client head rows: the client connects only to the list `resolve_checked` returned, re-resolves and judges EVERY allowed redirect hop (a name can rebind between two hops), and sets SNI to the origin host
 - [ ] hosts are stored as punycode (ASCII) before `Origin::new`; the endpoint of the contract already refuses anything else
+- [ ] swap the git revision dependency on `fs-connection-contract` for the registry version once the contract has its first tag
+- [ ] the `Transport` adapter of the client head: connects only to the judged list, opens the lease for this exchange only and sends it to the account's host only, keeps proxies off, TLS on with SNI = the origin host, bounds the reply in bytes and time
