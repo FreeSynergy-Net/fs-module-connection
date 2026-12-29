@@ -92,7 +92,7 @@ impl EgressDoor for Door<'_> {
                 .exchange(&addresses, &origin, &path, request)?
             {
                 Reply::Answer(answer) => return Ok(answer),
-                Reply::Redirect(location) => path = policy.follow(&location)?.to_owned(),
+                Reply::Redirect(location) => policy.follow(&location)?.clone_into(&mut path),
             }
         }
     }
