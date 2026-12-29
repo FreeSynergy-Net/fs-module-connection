@@ -20,7 +20,7 @@ object = "Account"
 names = "name"
 label = "account.account"
 extends = ["Object"]
-# `sees`: NO key is written on purpose. The fsp reader (rev 4af3f544) has no explicit spelling for owner only: no `sees` key = `Sees::Owner` (the default; `sees = ["owner"]` is refused as a wrong type). The record is seen by its owner (the holder) only; a row in tests/handler.rs proves it. Card in CHECKLIST (A2 13366 L1).
+# `sees`: NO key is written on purpose. The fsp reader (rev 4af3f544) has no explicit spelling for owner only: no `sees` key = `Sees::Owner` (the default; `sees = ["owner"]` is refused as a wrong type). The record is seen by its owner (the holder) only; a row in tests/handler.rs proves it. Card in CHECKLIST.
 # update, delete into the trash, restore, purge, plus the reads they include; the versions keep the history of an endpoint or way change. No generic create: the holder is read only, so creating an account is the module's own native word (a card).
 sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.trash", "version" = 1 }, { "set" = "records.versions", "version" = 1 }]
 words = [

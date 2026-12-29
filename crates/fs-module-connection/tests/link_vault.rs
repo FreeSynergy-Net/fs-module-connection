@@ -119,3 +119,71 @@ async fn another_holders_reference_an_expired_lease_and_an_unknown_one_each_refu
         ("unlinked".to_owned(), String::new())
     );
 }
+
+/// The record already holds a lease reference (written by the module's own hand, as the vault step of a later word does) and the call
+/// gives none: the HELD reference is the one that will stand, so it is the one the vault is asked about.
+async fn account_that_holds(
+    rig: &Rig,
+    owner: &fs_core_door_client::Verified,
+    lease: &str,
+) -> fs_core_value::ObjectId {
+    let grant = owner.write().unwrap();
+    let made = create_account(&rig.host, &rig.key, &args(&BOT), &grant, T0 + 1)
+        .await
+        .unwrap();
+    rig.host
+        .module_write_update(
+            "Account",
+            made.id,
+            &rig.key,
+            made.revision,
+            &args(&[("credential", lease)]),
+            &grant,
+            T0 + 2,
+        )
+        .await
+        .expect("the module writes the held reference");
+    made.id
+}
+
+#[tokio::test]
+async fn a_held_reference_is_checked_like_a_given_one() {
+    let rig = Rig::open(&rig_sheet("link-held"), 1_000_000, T0)
+        .await
+        .unwrap();
+    let owner = me(1);
+    let grant = owner.write().unwrap();
+    let confirmed = account_that_holds(&rig, &owner, "lease-1").await;
+    link_account(
+        &rig.host,
+        &rig.key,
+        &Confirms::only("lease-1"),
+        confirmed,
+        &[],
+        &grant,
+        T0 + 3,
+    )
+    .await
+    .expect("the held reference resolves, so the account is linked");
+    assert_eq!(
+        status_and_credential(&rig, confirmed, &owner).await.0,
+        "ready"
+    );
+    let unconfirmed = account_that_holds(&rig, &owner, "lease-2").await;
+    let refused = link_account(
+        &rig.host,
+        &rig.key,
+        &Confirms::only("lease-1"),
+        unconfirmed,
+        &[],
+        &grant,
+        T0 + 4,
+    )
+    .await
+    .unwrap_err();
+    assert_eq!(refused.code(), "account-link-credential-unconfirmed");
+    assert_eq!(
+        status_and_credential(&rig, unconfirmed, &owner).await.0,
+        "unlinked"
+    );
+}
