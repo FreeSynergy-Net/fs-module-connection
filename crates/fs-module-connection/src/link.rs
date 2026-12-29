@@ -9,6 +9,7 @@
 
 use std::fmt;
 
+use fs_connection_contract::LeaseRef;
 use fs_core_door_client::WriteGrant;
 use fs_core_object_host::{Created, ModuleKey, ObjectHost, Refusal};
 use fs_core_value::ObjectId;
@@ -17,8 +18,6 @@ use crate::create::ways;
 
 /// The kind of the account in the sheet.
 const KIND: &str = "Account";
-/// The longest credential reference text.
-const CREDENTIAL_MAX: usize = 128;
 
 /// Why the arguments or the state of `account.link` are refused. The word never holds a piece of the input.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -28,8 +27,10 @@ pub enum LinkRefusal {
     ArgumentUnknown,
     /// An argument given twice.
     ArgumentTwice,
-    /// `credential` is empty, too long or holds a control character.
+    /// `credential` is no lease reference (the contract's name rule).
     Credential,
+    /// The vault does not confirm that the credential reference resolves for the holder of the account.
+    CredentialUnconfirmed,
     /// The account is not `unlinked` (this word moves nothing else).
     NotUnlinked,
     /// The way needs a credential and neither the record nor the call has one.
@@ -48,6 +49,7 @@ impl LinkRefusal {
             Self::ArgumentUnknown => "account-link-argument-unknown",
             Self::ArgumentTwice => "account-link-argument-twice",
             Self::Credential => "account-link-credential",
+            Self::CredentialUnconfirmed => "account-link-credential-unconfirmed",
             Self::NotUnlinked => "account-link-not-unlinked",
             Self::CredentialMissing => "account-link-credential-missing",
             Self::CredentialNotTaken => "account-link-credential-not-taken",
@@ -93,8 +95,15 @@ impl fmt::Display for AccountLinkError {
 
 impl std::error::Error for AccountLinkError {}
 
-/// The credential argument: at most one, a plain reference text.
-fn credential_argument(arguments: &[(String, String)]) -> Result<Option<&str>, LinkRefusal> {
+/// The vault as this word needs it: a question only, never a secret. `true` when the lease reference resolves FOR THIS HOLDER (an entry
+/// of the holder's own vault); any doubt, an unreadable vault included, is `false`.
+pub trait Vault {
+    /// Whether `lease` names a live entry of the vault of `holder` (the reference text of the person the account belongs to).
+    fn resolves(&self, lease: &LeaseRef, holder: &str) -> bool;
+}
+
+/// The credential argument: at most one, a lease reference by the contract's own rule.
+fn credential_argument(arguments: &[(String, String)]) -> Result<Option<LeaseRef>, LinkRefusal> {
     let mut found = None;
     for (name, value) in arguments {
         if name != "credential" {
@@ -103,16 +112,13 @@ fn credential_argument(arguments: &[(String, String)]) -> Result<Option<&str>, L
         if found.is_some() {
             return Err(LinkRefusal::ArgumentTwice);
         }
-        if value.is_empty() || value.len() > CREDENTIAL_MAX || value.chars().any(char::is_control) {
-            return Err(LinkRefusal::Credential);
-        }
-        found = Some(value.as_str());
+        found = Some(LeaseRef::parse(value).map_err(|_| LinkRefusal::Credential)?);
     }
     Ok(found)
 }
 
 /// The module check: what this account may be linked with. `held` says whether the record already holds a credential.
-fn check(status: &str, way: &str, held: bool, given: Option<&str>) -> Result<(), LinkRefusal> {
+fn check(status: &str, way: &str, held: bool, given: bool) -> Result<bool, LinkRefusal> {
     if status != "unlinked" {
         return Err(LinkRefusal::NotUnlinked);
     }
@@ -122,9 +128,9 @@ fn check(status: &str, way: &str, held: bool, given: Option<&str>) -> Result<(),
         .map(|(_, needs)| needs)
         .ok_or(LinkRefusal::Way)?;
     match (needs, held, given) {
-        (false, _, Some(_)) => Err(LinkRefusal::CredentialNotTaken),
-        (true, false, None) => Err(LinkRefusal::CredentialMissing),
-        _ => Ok(()),
+        (false, _, true) => Err(LinkRefusal::CredentialNotTaken),
+        (true, false, false) => Err(LinkRefusal::CredentialMissing),
+        _ => Ok(needs),
     }
 }
 
@@ -135,7 +141,8 @@ fn value<'a>(values: &'a [(String, String)], name: &str) -> Option<&'a str> {
         .map(|(_, v)| v.as_str())
 }
 
-/// Links the account `id` of the caller: `arguments` are `credential` (optional). Returns the new revision.
+/// Links the account `id` of the caller: `arguments` are `credential` (optional). Returns the new revision. A way that needs a credential
+/// is written `ready` only when `vault` confirms that the reference resolves for the holder of the account.
 ///
 /// # Errors
 /// [`AccountLinkError::Link`] for a refused argument or state, [`AccountLinkError::Host`] for the host's refusal (including
@@ -143,6 +150,7 @@ fn value<'a>(values: &'a [(String, String)], name: &str) -> Option<&'a str> {
 pub async fn link_account(
     host: &ObjectHost,
     key: &ModuleKey,
+    vault: &dyn Vault,
     id: ObjectId,
     arguments: &[(String, String)],
     grant: &WriteGrant<'_>,
@@ -155,16 +163,24 @@ pub async fn link_account(
         .map_err(AccountLinkError::Host)?;
     let status = value(&row.values, "status").unwrap_or("");
     let way = value(&row.values, "way").unwrap_or("");
-    check(
-        status,
-        way,
-        value(&row.values, "credential").is_some(),
-        given,
-    )
-    .map_err(AccountLinkError::Link)?;
+    let held = value(&row.values, "credential");
+    let needs =
+        check(status, way, held.is_some(), given.is_some()).map_err(AccountLinkError::Link)?;
+    if needs {
+        let lease = match (&given, held) {
+            (Some(lease), _) => lease.clone(),
+            (None, Some(text)) => LeaseRef::parse(text)
+                .map_err(|_| AccountLinkError::Link(LinkRefusal::Credential))?,
+            (None, None) => return Err(AccountLinkError::Link(LinkRefusal::CredentialMissing)),
+        };
+        let holder = value(&row.values, "holder").unwrap_or("");
+        if holder.is_empty() || !vault.resolves(&lease, holder) {
+            return Err(AccountLinkError::Link(LinkRefusal::CredentialUnconfirmed));
+        }
+    }
     let mut changes = vec![("status".to_owned(), "ready".to_owned())];
-    if let Some(credential) = given {
-        changes.push(("credential".to_owned(), credential.to_owned()));
+    if let Some(lease) = &given {
+        changes.push(("credential".to_owned(), lease.as_str().to_owned()));
     }
     host.module_write_update(KIND, id, key, row.revision, &changes, grant, now)
         .await

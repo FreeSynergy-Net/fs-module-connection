@@ -7,11 +7,36 @@
 )]
 mod support;
 
-use fs_module_connection::{create_account, link_account};
+use std::sync::Mutex;
+
+use fs_connection_contract::LeaseRef;
+use fs_module_connection::{Vault, create_account, link_account};
 use fs_object_kit::{Rig, me};
 use support::{args, rig_sheet};
 
 const T0: i64 = 1_794_823_200_000;
+
+/// A vault that confirms one lease for the holders it is told about, and remembers which holder it was asked for.
+struct Confirms {
+    lease: &'static str,
+    asked_for: Mutex<Vec<String>>,
+}
+
+impl Confirms {
+    fn only(lease: &'static str) -> Self {
+        Self {
+            lease,
+            asked_for: Mutex::new(Vec::new()),
+        }
+    }
+}
+
+impl Vault for Confirms {
+    fn resolves(&self, lease: &LeaseRef, holder: &str) -> bool {
+        self.asked_for.lock().unwrap().push(holder.to_owned());
+        lease.as_str() == self.lease
+    }
+}
 
 const BOT: [(&str, &str); 4] = [
     ("name", "my-matrix"),
@@ -52,11 +77,12 @@ async fn a_way_that_needs_a_credential_links_only_with_one() {
         .await
         .unwrap();
     let owner = me(1);
+    let vault = Confirms::only("lease-1");
     let grant = owner.write().unwrap();
     let made = create_account(&rig.host, &rig.key, &args(&BOT), &grant, T0 + 1)
         .await
         .unwrap();
-    let refused = link_account(&rig.host, &rig.key, made.id, &[], &grant, T0 + 2)
+    let refused = link_account(&rig.host, &rig.key, &vault, made.id, &[], &grant, T0 + 2)
         .await
         .unwrap_err();
     assert_eq!(refused.code(), "account-link-credential-missing");
@@ -67,6 +93,7 @@ async fn a_way_that_needs_a_credential_links_only_with_one() {
     link_account(
         &rig.host,
         &rig.key,
+        &vault,
         made.id,
         &args(&[("credential", "lease-1")]),
         &grant,
@@ -86,6 +113,7 @@ async fn the_way_public_links_without_a_credential_and_takes_none() {
         .await
         .unwrap();
     let owner = me(1);
+    let vault = Confirms::only("lease-1");
     let grant = owner.write().unwrap();
     let made = create_account(&rig.host, &rig.key, &args(&PUBLIC), &grant, T0 + 1)
         .await
@@ -93,6 +121,7 @@ async fn the_way_public_links_without_a_credential_and_takes_none() {
     let refused = link_account(
         &rig.host,
         &rig.key,
+        &vault,
         made.id,
         &args(&[("credential", "lease-1")]),
         &grant,
@@ -101,7 +130,7 @@ async fn the_way_public_links_without_a_credential_and_takes_none() {
     .await
     .unwrap_err();
     assert_eq!(refused.code(), "account-link-credential-not-taken");
-    link_account(&rig.host, &rig.key, made.id, &[], &grant, T0 + 3)
+    link_account(&rig.host, &rig.key, &vault, made.id, &[], &grant, T0 + 3)
         .await
         .unwrap();
     assert_eq!(
@@ -116,20 +145,29 @@ async fn only_an_unlinked_account_is_linked_and_a_stranger_sees_nothing() {
         .await
         .unwrap();
     let owner = me(1);
+    let vault = Confirms::only("lease-1");
     let grant = owner.write().unwrap();
     let made = create_account(&rig.host, &rig.key, &args(&PUBLIC), &grant, T0 + 1)
         .await
         .unwrap();
     let stranger = me(2);
     let their_grant = stranger.write().unwrap();
-    let unseen = link_account(&rig.host, &rig.key, made.id, &[], &their_grant, T0 + 2)
-        .await
-        .unwrap_err();
+    let unseen = link_account(
+        &rig.host,
+        &rig.key,
+        &vault,
+        made.id,
+        &[],
+        &their_grant,
+        T0 + 2,
+    )
+    .await
+    .unwrap_err();
     assert_eq!(unseen.code(), "record-unseen");
-    link_account(&rig.host, &rig.key, made.id, &[], &grant, T0 + 3)
+    link_account(&rig.host, &rig.key, &vault, made.id, &[], &grant, T0 + 3)
         .await
         .unwrap();
-    let again = link_account(&rig.host, &rig.key, made.id, &[], &grant, T0 + 4)
+    let again = link_account(&rig.host, &rig.key, &vault, made.id, &[], &grant, T0 + 4)
         .await
         .unwrap_err();
     assert_eq!(again.code(), "account-link-not-unlinked");
@@ -141,6 +179,7 @@ async fn a_refused_argument_writes_nothing() {
         .await
         .unwrap();
     let owner = me(1);
+    let vault = Confirms::only("lease-1");
     let grant = owner.write().unwrap();
     let made = create_account(&rig.host, &rig.key, &args(&BOT), &grant, T0 + 1)
         .await
@@ -160,7 +199,7 @@ async fn a_refused_argument_writes_nothing() {
             "account-link-credential",
         ),
     ] {
-        let refused = link_account(&rig.host, &rig.key, made.id, &given, &grant, T0 + 2)
+        let refused = link_account(&rig.host, &rig.key, &vault, made.id, &given, &grant, T0 + 2)
             .await
             .unwrap_err();
         assert_eq!(refused.code(), word);
@@ -168,5 +207,62 @@ async fn a_refused_argument_writes_nothing() {
     assert_eq!(
         status_and_credential(&rig, made.id, &owner).await.0,
         "unlinked"
+    );
+}
+
+#[tokio::test]
+async fn ready_is_written_only_when_the_vault_confirms_the_lease_for_this_holder() {
+    let rig = Rig::open(&rig_sheet("link-vault"), 1_000_000, T0)
+        .await
+        .unwrap();
+    let owner = me(1);
+    let vault = Confirms::only("lease-1");
+    let grant = owner.write().unwrap();
+    let made = create_account(&rig.host, &rig.key, &args(&BOT), &grant, T0 + 1)
+        .await
+        .unwrap();
+    let unknown = link_account(
+        &rig.host,
+        &rig.key,
+        &vault,
+        made.id,
+        &args(&[("credential", "lease-9")]),
+        &grant,
+        T0 + 2,
+    )
+    .await
+    .unwrap_err();
+    assert_eq!(unknown.code(), "account-link-credential-unconfirmed");
+    assert_eq!(
+        status_and_credential(&rig, made.id, &owner).await,
+        ("unlinked".to_owned(), String::new())
+    );
+    link_account(
+        &rig.host,
+        &rig.key,
+        &vault,
+        made.id,
+        &args(&[("credential", "lease-1")]),
+        &grant,
+        T0 + 3,
+    )
+    .await
+    .unwrap();
+    let row = rig.host.get("Account", made.id, &owner).await.unwrap();
+    let holder = row
+        .values
+        .iter()
+        .find(|(n, _)| n == "holder")
+        .map(|(_, v)| v.clone())
+        .unwrap();
+    assert!(!holder.is_empty());
+    assert!(
+        vault
+            .asked_for
+            .lock()
+            .unwrap()
+            .iter()
+            .all(|asked| *asked == holder),
+        "the vault is asked for the holder of the record"
     );
 }
