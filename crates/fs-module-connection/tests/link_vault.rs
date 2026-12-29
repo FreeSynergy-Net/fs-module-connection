@@ -125,10 +125,13 @@ async fn another_holders_reference_an_expired_lease_and_an_unknown_one_each_refu
 async fn account_that_holds(
     rig: &Rig,
     owner: &fs_core_door_client::Verified,
+    name: &str,
     lease: &str,
 ) -> fs_core_value::ObjectId {
     let grant = owner.write().unwrap();
-    let made = create_account(&rig.host, &rig.key, &args(&BOT), &grant, T0 + 1)
+    let mut own = BOT.to_vec();
+    own[0] = ("name", name);
+    let made = create_account(&rig.host, &rig.key, &args(&own), &grant, T0 + 1)
         .await
         .unwrap();
     rig.host
@@ -153,7 +156,7 @@ async fn a_held_reference_is_checked_like_a_given_one() {
         .unwrap();
     let owner = me(1);
     let grant = owner.write().unwrap();
-    let confirmed = account_that_holds(&rig, &owner, "lease-1").await;
+    let confirmed = account_that_holds(&rig, &owner, "held-one", "lease-1").await;
     link_account(
         &rig.host,
         &rig.key,
@@ -169,7 +172,7 @@ async fn a_held_reference_is_checked_like_a_given_one() {
         status_and_credential(&rig, confirmed, &owner).await.0,
         "ready"
     );
-    let unconfirmed = account_that_holds(&rig, &owner, "lease-2").await;
+    let unconfirmed = account_that_holds(&rig, &owner, "held-two", "lease-2").await;
     let refused = link_account(
         &rig.host,
         &rig.key,
