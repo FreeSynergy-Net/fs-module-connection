@@ -53,8 +53,9 @@
           "basic": "reference",
           "label": "account.holder",
           "name": "holder",
+          "read_only": true,
           "required": true,
-          "target": "Actor"
+          "target": "Person"
         },
         {
           "basic": "key",
@@ -95,7 +96,7 @@
           "read_only": true
         }
       ],
-      "kind": "accounts",
+      "kind": "account",
       "label": "account.account",
       "names": "name",
       "object": "Account",
@@ -134,7 +135,7 @@
   ],
   "module": "connection",
   "provides": [
-    "accounts"
+    "account"
   ],
   "requires": [
     {

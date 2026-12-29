@@ -11,12 +11,12 @@ scope = "own-contract"
 form_source_level = 2
 # The rights rule of the whole package: only the holder's owner reads or writes (the rule itself is data of the door; the sheet only names it).
 rights = "owner-only"
-provides = ["accounts"]
+provides = ["account"]
 commands = []
 requires = [{ module = "person", required = true, at_least = "0.6.3" }]
 
 [[kinds]]
-kind = "accounts"
+kind = "account"
 object = "Account"
 names = "name"
 label = "account.account"
@@ -32,9 +32,11 @@ field = [
   { name = "name", basic = "key", required = true, label = "account.name" },
   { name = "service", basic = "key", required = true, label = "account.service" },
   { name = "endpoint", basic = "text", required = true, label = "account.endpoint" },
-  { name = "holder", basic = "reference", target = "Actor", required = true, label = "account.holder" },
+  # The holder is a PERSON (a rights field names the exact kind; a group-held account is a later decision) and read only: a generic update cannot move an account and its credential to another person. Creating an account therefore needs the module's own native word (a card), not the generic create.
+  { name = "holder", basic = "reference", target = "Person", required = true, read_only = true, label = "account.holder" },
   { name = "way", basic = "key", required = true, label = "account.way" },
   { name = "credential", basic = "key", label = "account.credential" },
+  # Shown only (the human who owns the bot or group at the platform); no right depends on it.
   { name = "platformOwner", basic = "reference", target = "Actor", label = "account.platform-owner" },
   { name = "status", basic = "choice", choices = ["unlinked", "ready", "paused", "penalised", "revoked", "broken"], required = true, read_only = true, label = "account.status" },
   { name = "penalisedUntil", basic = "dateTime", read_only = true, label = "account.penalised-until" },
