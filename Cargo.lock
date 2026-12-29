@@ -5,7 +5,7 @@ version = 4
 [[package]]
 name = "fs-connection-contract"
 version = "0.1.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-connection-root?rev=c1f646ee91a5906b8117e284d35d9673a48c1cbb#c1f646ee91a5906b8117e284d35d9673a48c1cbb"
+source = "git+https://github.com/FreeSynergy-Net/fs-connection-root?rev=6d0117cd682c9c5e8bac41372c6dc1c08da2eacb#6d0117cd682c9c5e8bac41372c6dc1c08da2eacb"
 
 [[package]]
 name = "fs-module-connection"

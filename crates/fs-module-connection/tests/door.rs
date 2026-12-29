@@ -197,3 +197,13 @@ fn the_reasons_map_to_the_closed_codes_of_the_contract() {
         RefusalCode::Failed
     );
 }
+
+#[test]
+fn an_endpoint_without_a_path_is_asked_at_the_root() {
+    let (resolver, transport) = (looks(vec!["93.184.216.34"]), script(vec![ok()]));
+    let id = AccountId::parse("work-mail").expect("a name");
+    let endpoint = ServiceEndpoint::parse("https://api.example.org").expect("an endpoint");
+    let door = Door::new(id, endpoint, 3, &resolver, &transport);
+    assert!(door.send(&request()).is_ok());
+    assert_eq!(transport.seen.borrow()[0].1, "/");
+}
