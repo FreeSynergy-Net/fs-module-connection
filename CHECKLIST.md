@@ -11,7 +11,7 @@ What is left to complete this repo (English; public, no internal notes).
 - [ ] canary row: the lease never appears in a log line, an error text or Debug output
 - [ ] human-only actions at the door: link a session, add a credential, switch a way, register a LOCAL service (pinned to one exact host:port, never the metadata or a link-local address)
 - [ ] one process per account for every leased way (never the person's OS user); a shared process only for the `public` way
-- [ ] limiter per (account, endpoint class): the `Limiter` port of the base crate `fs-kernel-connection` (the card above), implemented inside this module (no new library crate); a settings profile may only make a limit stricter
+- [ ] limiter: the budget itself is in the crate (`Limiter`, `LimitSheet`, `Limit`: one token bucket per account and endpoint class with a handed-in clock, a penalty from the service, unknown class refused, a profile can only tighten); still open: the sheet as DATA of each kind's package (rate, burst, the counts the service names), the mapping of each service's penalty answer (429/`retry-after`, `FLOOD_WAIT`, ...) to `penalise` by its kind, the time type (`u64` milliseconds today; the core time type when it carries one), the door calling `admit` before every send and answering `NotYet(until)` to the workflow step, the `Limiter` port of the base crate once the base has one
 - [ ] full test and Opus review before V1 (security module)
 - [ ] client head rows: the client connects only to the list `resolve_checked` returned, re-resolves and judges EVERY allowed redirect hop (a name can rebind between two hops), and sets SNI to the origin host
 - [ ] hosts are stored as punycode (ASCII) before `Origin::new`; the endpoint of the contract already refuses anything else
