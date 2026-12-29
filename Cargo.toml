@@ -13,3 +13,5 @@ rust-version = "1.95"
 [workspace.dependencies]
 # The checked values of the connection contract (a registry crate of ours; a branch is patched by git revision in `.fs/ci-patch.toml` until the index holds it).
 fs-connection-contract = { version = "0.1.0", registry = "freesynergy" }
+serde = { version = "1", features = ["derive"] }
+toml = { version = "0.9", default-features = false, features = ["parse", "serde"] }

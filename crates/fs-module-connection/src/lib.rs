@@ -19,6 +19,7 @@ mod resolve;
 pub use address::judge;
 pub use limiter::{Admit, Limit, LimitSheet, Limiter};
 pub use create::{CreateRefusal, NewAccount};
+pub use create::{CreateRefusal, NewAccount, served_ways};
 pub use reason::Reason;
 pub use redirect::{MAX_REDIRECTS, Origin, RedirectPolicy};
 pub use resolve::{Resolver, resolve_checked};
