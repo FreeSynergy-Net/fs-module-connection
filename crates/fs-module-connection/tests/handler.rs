@@ -25,7 +25,7 @@ fn rig_sheet(test: &str) -> std::path::PathBuf {
         )
         .replace(
             "names = \"name\"\n",
-            "names = \"name\"\nword_written = [\"holder\", \"status\", \"penalisedUntil\"]\n",
+            "names = \"name\"\nword_written = [\"holder\", \"status\", \"penalised-until\"]\n",
         );
     assert!(sheet.contains("computed = \"actor\"") && sheet.contains("word_written"));
     let stand_in = "\n[[kinds]]\nkind = \"people\"\nai_access = \"no\"\nobject = \"Person\"\nnames = \"label\"\nlabel = \"stand-in.people\"\nsets = [{ \"set\" = \"records\", \"version\" = 1 }]\nfield = [\n  { name = \"label\", basic = \"text\", required = true, label = \"stand-in.people.label\" },\n]\n";
