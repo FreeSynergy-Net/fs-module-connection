@@ -27,7 +27,8 @@ words = [
   { word = "delete", human_only = true, expect = "required", ask = "account.ask.delete" },
 ]
 field = [
-  { name = "name", basic = "name", required = true, label = "account.name" },
+  # `unique = true`: the host keeps the name unique PER HOLDER (a kind only its owner sees gets an index over the host's owner column and the value, `value-taken`, no oracle) in the SAME write unit of the create: no read before the write.
+  { name = "name", basic = "name", required = true, unique = true, label = "account.name" },
   { name = "service", basic = "name", required = true, label = "account.service" },
   { name = "endpoint", basic = "text", required = true, label = "account.endpoint" },
   # The holder is the caller's id as text, filled by the host (the host's closed name type; the owner-only sight runs on the host's owner column; a group-held account is a later decision) and read only: a generic update cannot move an account and its credential to another person. Creating an account therefore needs the module's own native word (a card), not the generic create.
