@@ -1,0 +1,149 @@
+{
+  "catalog_version": "1.0.0",
+  "commands": [],
+  "contract": "connection",
+  "contract_version": "0.1.0",
+  "form_source_level": 2,
+  "generated": "by `fs-blueprint commands` from commands.toml: do not edit",
+  "kinds": [
+    {
+      "ai_access": "no",
+      "extends": [
+        "Object"
+      ],
+      "fields": [
+        {
+          "basic": "objectId",
+          "label": "object.id",
+          "name": "id",
+          "read_only": true,
+          "required": true
+        },
+        {
+          "basic": "dateTime",
+          "label": "object.published",
+          "name": "published",
+          "read_only": true
+        },
+        {
+          "basic": "dateTime",
+          "label": "object.updated",
+          "name": "updated",
+          "read_only": true
+        },
+        {
+          "basic": "key",
+          "label": "account.name",
+          "name": "name",
+          "required": true
+        },
+        {
+          "basic": "key",
+          "label": "account.service",
+          "name": "service",
+          "required": true
+        },
+        {
+          "basic": "text",
+          "label": "account.endpoint",
+          "name": "endpoint",
+          "required": true
+        },
+        {
+          "basic": "reference",
+          "label": "account.holder",
+          "name": "holder",
+          "required": true,
+          "target": "Actor"
+        },
+        {
+          "basic": "key",
+          "label": "account.way",
+          "name": "way",
+          "required": true
+        },
+        {
+          "basic": "key",
+          "label": "account.credential",
+          "name": "credential"
+        },
+        {
+          "basic": "reference",
+          "label": "account.platform-owner",
+          "name": "platformOwner",
+          "target": "Actor"
+        },
+        {
+          "basic": "choice",
+          "choices": [
+            "unlinked",
+            "ready",
+            "paused",
+            "penalised",
+            "revoked",
+            "broken"
+          ],
+          "label": "account.status",
+          "name": "status",
+          "read_only": true,
+          "required": true
+        },
+        {
+          "basic": "dateTime",
+          "label": "account.penalised-until",
+          "name": "penalisedUntil",
+          "read_only": true
+        }
+      ],
+      "kind": "accounts",
+      "label": "account.account",
+      "names": "name",
+      "object": "Account",
+      "sets": [
+        {
+          "set": "records",
+          "version": 1
+        },
+        {
+          "set": "records.trash",
+          "version": 1
+        },
+        {
+          "set": "records.versions",
+          "version": 1
+        }
+      ],
+      "standard": "connection",
+      "words": [
+        {
+          "human_only": true,
+          "word": "create"
+        },
+        {
+          "human_only": true,
+          "word": "update"
+        },
+        {
+          "ask": "account.ask.delete",
+          "expect": "required",
+          "human_only": true,
+          "word": "delete"
+        }
+      ]
+    }
+  ],
+  "module": "connection",
+  "provides": [
+    "accounts"
+  ],
+  "requires": [
+    {
+      "at_least": "0.6.3",
+      "module": "person",
+      "required": true
+    }
+  ],
+  "rights": "owner-only",
+  "scope": "own-contract",
+  "version": "0.1.0"
+}

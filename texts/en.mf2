@@ -1,0 +1,12 @@
+# Words of the connection module (Unicode MessageFormat 2). One entry per label of the Account kind sheet (commands.toml). German file: card (Haiku translation).
+account.account = Account
+account.ask.delete = Delete this account? It goes to the trash and no call goes out through it.
+account.credential = Credential reference (the entry in the vault, never the secret)
+account.endpoint = Address of the service
+account.holder = Holder (the group or person the account belongs to on our side)
+account.name = Name
+account.penalised-until = Held back until
+account.platform-owner = Owner at the platform
+account.service = Kind of service
+account.status = Status
+account.way = Way (how we reach the service)

@@ -1,0 +1,41 @@
+# Source of catalog/commands.json (`fs-blueprint commands`, never edited by hand). One kind: the ACCOUNT, our record at an outside service
+# (the contract `fs-connection-contract`: checked values, the egress door; the module owns the record, the owner-only rule and the consent).
+# No `source` kind: a data source is a repository whose account has the way `public` (no credential). The record holds a REFERENCE to a
+# vault lease, never a secret; the endpoint is the contract's checked address (no userinfo, no fragment, no IP literal).
+# Human-only (door, enforced once): creating an account, changing it (endpoint, way, credential reference, holder), deleting it. An AI or
+# bot seat only USES an account through the egress door. The status is read-only: only the module's own checks and penalties write it.
+module = "connection"
+contract = "connection"
+contract_version = "0.1.0"
+scope = "own-contract"
+form_source_level = 2
+# The rights rule of the whole package: only the holder's owner reads or writes (the rule itself is data of the door; the sheet only names it).
+rights = "owner-only"
+provides = ["accounts"]
+commands = []
+requires = [{ module = "person", required = true, at_least = "0.6.3" }]
+
+[[kinds]]
+kind = "accounts"
+object = "Account"
+names = "name"
+label = "account.account"
+extends = ["Object"]
+# create, update, delete into the trash, restore, purge, plus the reads they include; the versions keep the history of an endpoint or way change.
+sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.trash", "version" = 1 }, { "set" = "records.versions", "version" = 1 }]
+words = [
+  { word = "create", human_only = true },
+  { word = "update", human_only = true },
+  { word = "delete", human_only = true, expect = "required", ask = "account.ask.delete" },
+]
+field = [
+  { name = "name", basic = "key", required = true, label = "account.name" },
+  { name = "service", basic = "key", required = true, label = "account.service" },
+  { name = "endpoint", basic = "text", required = true, label = "account.endpoint" },
+  { name = "holder", basic = "reference", target = "Actor", required = true, label = "account.holder" },
+  { name = "way", basic = "key", required = true, label = "account.way" },
+  { name = "credential", basic = "key", label = "account.credential" },
+  { name = "platformOwner", basic = "reference", target = "Actor", label = "account.platform-owner" },
+  { name = "status", basic = "choice", choices = ["unlinked", "ready", "paused", "penalised", "revoked", "broken"], required = true, read_only = true, label = "account.status" },
+  { name = "penalisedUntil", basic = "dateTime", read_only = true, label = "account.penalised-until" },
+]
