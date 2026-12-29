@@ -17,6 +17,10 @@ pub fn rig_sheet(test: &str) -> std::path::PathBuf {
             "{ name = \"holder\", basic = \"text\", required = true, read_only = true, computed = \"actor\",",
         )
         .replace(
+            "{ name = \"credential\", basic = \"text\", label",
+            "{ name = \"credential\", basic = \"text\", read_only = true, label",
+        )
+        .replace(
             "names = \"name\"\n",
             "names = \"name\"\nword_written = [\"holder\", \"status\", \"penalisedUntil\", \"credential\"]\n",
         );
