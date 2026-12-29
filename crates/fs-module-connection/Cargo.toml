@@ -10,5 +10,4 @@ rust-version.workspace = true
 publish = false
 
 [dependencies]
-# A git revision until the contract has its first tag (the tag follows the proof that this module compiles against it).
-fs-connection-contract = { git = "https://github.com/FreeSynergy-Net/fs-connection-root", rev = "8a504ead0468584eb19ec513e2be5acdb3d15e13" }
+fs-connection-contract.workspace = true
