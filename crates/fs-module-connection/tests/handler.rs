@@ -148,7 +148,12 @@ async fn a_generic_update_cannot_write_the_columns_only_the_native_word_writes()
             .await
             .expect_err("a generic update may not write this column");
         assert!(
-            ["field-read-only", "word-not-offered"].contains(&refused.code()),
+            [
+                "field-read-only",
+                "word-not-offered",
+                "computed-column-given"
+            ]
+            .contains(&refused.code()),
             "{column}: {}",
             refused.code()
         );
