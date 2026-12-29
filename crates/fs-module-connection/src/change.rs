@@ -13,10 +13,11 @@ use crate::create::{checked_endpoint, served_way};
 /// The names of the arguments of the word.
 const ARGUMENTS: [&str; 3] = ["service", "endpoint", "way"];
 
-/// A checked change of an account: at least one of service, endpoint and way; the status goes back to `unlinked`, and a way without a credential clears a stored credential reference.
+/// A checked change of an account: at least one of service, endpoint and way; the status goes back to `unlinked`, and a change to a way without a credential is refused by the handler while a credential reference is stored.
 #[derive(Clone, PartialEq, Eq)]
 pub struct ChangedAccount {
     columns: Vec<(String, String)>,
+    credentialless_way: bool,
 }
 
 impl std::fmt::Debug for ChangedAccount {
@@ -48,6 +49,7 @@ impl ChangedAccount {
             return Err(CreateRefusal::ArgumentMissing);
         }
         let mut columns = Vec::new();
+        let mut credentialless_way = false;
         if let Some(text) = service {
             let service = ServiceKind::parse(text).map_err(|_| CreateRefusal::Service)?;
             columns.push(("service".to_owned(), service.as_str().to_owned()));
@@ -55,17 +57,23 @@ impl ChangedAccount {
         if let Some(text) = way {
             let (way, needs_credential) = served_way(text)?;
             columns.push(("way".to_owned(), way.as_str().to_owned()));
-            if !needs_credential {
-                // A way without a credential (`public`) keeps none: a stored reference is cleared in the same write.
-                columns.push(("credential".to_owned(), String::new()));
-            }
+            credentialless_way = !needs_credential;
         }
         if let Some(text) = endpoint {
             let (_, canonical) = checked_endpoint(text)?;
             columns.push(("endpoint".to_owned(), canonical));
         }
         columns.push(("status".to_owned(), "unlinked".to_owned()));
-        Ok(Self { columns })
+        Ok(Self {
+            columns,
+            credentialless_way,
+        })
+    }
+
+    /// Whether the change names a way that needs no credential (`public`): the handler refuses it while the account holds a credential reference.
+    #[must_use]
+    pub const fn names_credentialless_way(&self) -> bool {
+        self.credentialless_way
     }
 
     /// The columns the host writes: the changed ones and the status `unlinked`.

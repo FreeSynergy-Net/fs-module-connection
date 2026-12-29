@@ -62,7 +62,7 @@ pub async fn create_account(
         .map_err(AccountCreateError::Host)
 }
 
-/// Changes `service`, `endpoint` or `way` of the caller's account `id` under the revision `expect` the caller saw, and moves the account back
+/// Changes `service`, `endpoint` or `way` of the caller's account `id` (a change to a way without a credential is refused while a credential reference is stored) under the revision `expect` the caller saw, and moves the account back
 /// to `unlinked` in the same write (the credential must be confirmed again). The arguments are checked as the create word checks them.
 ///
 /// # Errors
@@ -77,6 +77,22 @@ pub async fn update_account(
     now: i64,
 ) -> Result<Created, AccountCreateError> {
     let change = ChangedAccount::check(arguments).map_err(AccountCreateError::Arguments)?;
+    if change.names_credentialless_way() {
+        // A way without a credential must not keep a stored reference: read the record the caller sees (the revision `expect` guards the write).
+        let row = host
+            .get(KIND, id, grant.call())
+            .await
+            .map_err(AccountCreateError::Host)?;
+        if row
+            .values
+            .iter()
+            .any(|(n, v)| n == "credential" && !v.is_empty())
+        {
+            return Err(AccountCreateError::Arguments(
+                CreateRefusal::CredentialStored,
+            ));
+        }
+    }
     host.module_write_update(KIND, id, key, expect, &change.given(), grant, now)
         .await
         .map_err(AccountCreateError::Host)

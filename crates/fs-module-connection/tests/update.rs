@@ -142,7 +142,7 @@ async fn a_valid_change_moves_a_ready_account_back_to_unlinked() {
 }
 
 #[tokio::test]
-async fn the_way_public_clears_a_stored_credential_in_the_same_write() {
+async fn the_way_public_is_refused_while_a_credential_is_stored() {
     let rig = Rig::open(&rig_sheet("update-public"), 1_000_000, T0)
         .await
         .expect("the sheet loads");
@@ -165,7 +165,7 @@ async fn the_way_public_clears_a_stored_credential_in_the_same_write() {
         )
         .await
         .expect("credential written");
-    update_account(
+    let refused = update_account(
         &rig.host,
         &rig.key,
         made.id,
@@ -175,19 +175,18 @@ async fn the_way_public_clears_a_stored_credential_in_the_same_write() {
         T0 + 3,
     )
     .await
-    .expect("the way public is written");
+    .expect_err("a way without a credential is refused while one is stored");
+    assert_eq!(refused.code(), "account-update-credential-stored");
     let row = rig
         .host
         .get("Account", made.id, &owner)
         .await
         .expect("seen");
-    assert_eq!(value(&row.values, "way"), "public");
     assert_eq!(
-        value(&row.values, "credential"),
-        "",
-        "the reference is cleared"
+        row.revision, with_credential.revision,
+        "nothing was written"
     );
-    assert_eq!(value(&row.values, "status"), "unlinked");
+    assert_eq!(value(&row.values, "way"), "bot");
 }
 
 #[tokio::test]

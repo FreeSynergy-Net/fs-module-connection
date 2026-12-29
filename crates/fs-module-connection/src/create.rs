@@ -39,6 +39,8 @@ pub enum CreateRefusal {
     Endpoint,
     /// `platformOwner` is empty, too long or holds a control character.
     PlatformOwner,
+    /// `account.update` to a way without a credential while the account holds a credential reference (it is not cleared silently).
+    CredentialStored,
 }
 
 impl CreateRefusal {
@@ -54,6 +56,7 @@ impl CreateRefusal {
             Self::Way => "account-create-way",
             Self::Endpoint => "account-create-endpoint",
             Self::PlatformOwner => "account-create-platform-owner",
+            Self::CredentialStored => "account-update-credential-stored",
         }
     }
 }
