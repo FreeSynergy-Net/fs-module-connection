@@ -31,6 +31,18 @@ impl Confirms {
     }
 }
 
+/// A vault that holds one lease for ONE holder only (another person's reference), or none at all (an expired lease).
+struct Holds {
+    lease: &'static str,
+    holder: &'static str,
+}
+
+impl Vault for Holds {
+    fn resolves(&self, lease: &LeaseRef, holder: &str) -> bool {
+        lease.as_str() == self.lease && holder == self.holder
+    }
+}
+
 impl Vault for Confirms {
     fn resolves(&self, lease: &LeaseRef, holder: &str) -> bool {
         self.asked_for.lock().unwrap().push(holder.to_owned());
@@ -255,7 +267,7 @@ async fn ready_is_written_only_when_the_vault_confirms_the_lease_for_this_holder
         .find(|(n, _)| n == "holder")
         .map(|(_, v)| v.clone())
         .unwrap();
-    assert!(!holder.is_empty());
+    assert_ne!(holder, "");
     assert!(
         vault
             .asked_for
@@ -264,5 +276,58 @@ async fn ready_is_written_only_when_the_vault_confirms_the_lease_for_this_holder
             .iter()
             .all(|asked| *asked == holder),
         "the vault is asked for the holder of the record"
+    );
+}
+
+#[tokio::test]
+async fn another_holders_reference_an_expired_lease_and_an_unknown_one_each_refuse_and_write_nothing()
+ {
+    let rig = Rig::open(&rig_sheet("link-refused"), 1_000_000, T0)
+        .await
+        .unwrap();
+    let owner = me(1);
+    let grant = owner.write().unwrap();
+    let made = create_account(&rig.host, &rig.key, &args(&BOT), &grant, T0 + 1)
+        .await
+        .unwrap();
+    let given = args(&[("credential", "lease-1")]);
+    let others: [(&str, Box<dyn Vault>); 3] = [
+        (
+            "another holder's reference",
+            Box::new(Holds {
+                lease: "lease-1",
+                holder: "someone-else",
+            }),
+        ),
+        (
+            "an expired lease",
+            Box::new(Holds {
+                lease: "lease-0",
+                holder: "nobody",
+            }),
+        ),
+        ("an unknown lease", Box::new(Confirms::only("lease-9"))),
+    ];
+    for (what, vault) in &others {
+        let refused = link_account(
+            &rig.host,
+            &rig.key,
+            vault.as_ref(),
+            made.id,
+            &given,
+            &grant,
+            T0 + 2,
+        )
+        .await
+        .unwrap_err();
+        assert_eq!(
+            refused.code(),
+            "account-link-credential-unconfirmed",
+            "{what}"
+        );
+    }
+    assert_eq!(
+        status_and_credential(&rig, made.id, &owner).await,
+        ("unlinked".to_owned(), String::new())
     );
 }
