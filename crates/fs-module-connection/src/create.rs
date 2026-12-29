@@ -104,6 +104,24 @@ fn canonical(endpoint: &ServiceEndpoint) -> String {
     }
 }
 
+/// A way of the closed choice this module serves, and whether it needs a credential (shared by `account.create` and `account.update`).
+pub(crate) fn served_way(text: &str) -> Result<(WayName, bool), CreateRefusal> {
+    let way = WayName::parse(text).map_err(|_| CreateRefusal::Way)?;
+    let needs = ways()
+        .into_iter()
+        .find(|(served, _)| served == text)
+        .map(|(_, needs)| needs)
+        .ok_or(CreateRefusal::Way)?;
+    Ok((way, needs))
+}
+
+/// An endpoint the contract accepts, with its canonical text (shared by `account.create` and `account.update`).
+pub(crate) fn checked_endpoint(text: &str) -> Result<(ServiceEndpoint, String), CreateRefusal> {
+    let endpoint = ServiceEndpoint::parse(text).map_err(|_| CreateRefusal::Endpoint)?;
+    let canonical = canonical(&endpoint);
+    Ok((endpoint, canonical))
+}
+
 /// The ways served, for a row that proves the data file (every way once).
 #[doc(hidden)]
 #[must_use]
@@ -157,15 +175,8 @@ impl NewAccount {
         };
         let name = AccountId::parse(name).map_err(|_| CreateRefusal::Name)?;
         let service = ServiceKind::parse(service).map_err(|_| CreateRefusal::Service)?;
-        let way_text = way;
-        let way = WayName::parse(way_text).map_err(|_| CreateRefusal::Way)?;
-        let needs_credential = ways()
-            .into_iter()
-            .find(|(served, _)| served == way_text)
-            .map(|(_, needs)| needs)
-            .ok_or(CreateRefusal::Way)?;
-        let endpoint = ServiceEndpoint::parse(endpoint).map_err(|_| CreateRefusal::Endpoint)?;
-        let endpoint_text = canonical(&endpoint);
+        let (way, needs_credential) = served_way(way)?;
+        let (endpoint, endpoint_text) = checked_endpoint(endpoint)?;
         let platform_owner = match owner {
             None => None,
             Some(text)

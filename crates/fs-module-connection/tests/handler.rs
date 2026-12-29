@@ -1,56 +1,11 @@
 //! The native word `account.create` on the real host of the object kit: a person creates an account, the holder is the caller,
 //! the status is `unlinked`, a refused argument writes nothing, and a stranger does not see the record.
 
-use std::path::Path;
+mod common;
 
+use common::{GOOD, T0, args, rig_sheet};
 use fs_module_connection::create_account;
 use fs_object_kit::{Rig, me};
-
-const T0: i64 = 1_794_823_200_000;
-
-/// The sheet of the module with the two keys the blueprint tool does not know yet (`computed = "actor"` on the holder, `word_written` on
-/// the kind) and a stand-in `Person` kind (another module's), written into a directory of the test.
-fn rig_sheet(test: &str) -> std::path::PathBuf {
-    let sheet =
-        std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../commands.toml"))
-            .expect("the sheet is readable");
-    let sheet = sheet
-        .replace("\r\n", "\n")
-        // The holder is filled by the host with the caller's id (`computed = "actor"`): the sheet gets the key with the native word's head.
-        .replace(
-            "{ name = \"holder\", basic = \"name\", required = true, read_only = true,",
-            "{ name = \"holder\", basic = \"name\", required = true, read_only = true, computed = \"actor\",",
-        )
-        .replace(
-            "names = \"name\"\n",
-            "names = \"name\"\nword_written = [\"holder\", \"status\", \"penalised-until\"]\n",
-        );
-    assert!(sheet.contains("computed = \"actor\"") && sheet.contains("word_written"));
-    let stand_in = "\n[[kinds]]\nkind = \"people\"\nai_access = \"no\"\nobject = \"Person\"\nnames = \"label\"\nlabel = \"stand-in.people\"\nsets = [{ \"set\" = \"records\", \"version\" = 1 }]\nfield = [\n  { name = \"label\", basic = \"text\", required = true, label = \"stand-in.people.label\" },\n]\n";
-    let root =
-        Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("connection-account-rig-{test}"));
-    std::fs::create_dir_all(&root).expect("a directory for the rig");
-    std::fs::write(
-        root.join("commands.toml"),
-        format!("format = \"fsp/1\"\nrole = \"module\"\n{sheet}{stand_in}"),
-    )
-    .expect("the rig sheet");
-    root
-}
-
-fn args(pairs: &[(&str, &str)]) -> Vec<(String, String)> {
-    pairs
-        .iter()
-        .map(|(n, v)| ((*n).to_owned(), (*v).to_owned()))
-        .collect()
-}
-
-const GOOD: [(&str, &str); 4] = [
-    ("name", "my-matrix"),
-    ("service", "matrix"),
-    ("endpoint", "https://matrix.example.org"),
-    ("way", "bot"),
-];
 
 #[tokio::test]
 async fn a_person_creates_an_account_that_is_theirs_and_unlinked() {

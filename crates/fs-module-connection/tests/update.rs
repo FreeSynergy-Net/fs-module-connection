@@ -1,0 +1,141 @@
+//! The native word `account.update` on the real host of the object kit: service, endpoint and way change only through it, with the checks
+//! of the create word, and every change returns the account to `unlinked`.
+
+mod common;
+
+use common::{GOOD, T0, args, rig_sheet};
+use fs_module_connection::{create_account, update_account};
+use fs_object_kit::{Rig, me};
+
+fn value<'a>(values: &'a [(String, String)], name: &str) -> &'a str {
+    values
+        .iter()
+        .find(|(n, _)| n == name)
+        .map_or("", |(_, v)| v.as_str())
+}
+
+#[tokio::test]
+async fn a_generic_update_of_the_endpoint_is_refused() {
+    let rig = Rig::open(&rig_sheet("update-generic"), 1_000_000, T0)
+        .await
+        .expect("the sheet loads");
+    let owner = me(1);
+    let grant = owner.write().expect("a person's own hand");
+    let made = create_account(&rig.host, &rig.key, &args(&GOOD), &grant, T0 + 1)
+        .await
+        .expect("created");
+    for column in ["endpoint", "way", "service"] {
+        let refused = rig
+            .host
+            .update(
+                "Account",
+                made.id,
+                made.revision,
+                &[(
+                    column.to_owned(),
+                    "https://elsewhere.example.org".to_owned(),
+                )],
+                &grant,
+                T0 + 2,
+            )
+            .await
+            .expect_err("a generic update may not write this column");
+        assert!(
+            ["field-read-only", "word-not-offered"].contains(&refused.code()),
+            "{column}: {}",
+            refused.code()
+        );
+    }
+}
+
+#[tokio::test]
+async fn an_update_with_a_bad_endpoint_or_way_is_refused_and_writes_nothing() {
+    let rig = Rig::open(&rig_sheet("update-bad"), 1_000_000, T0)
+        .await
+        .expect("the sheet loads");
+    let owner = me(1);
+    let grant = owner.write().expect("a person's own hand");
+    let made = create_account(&rig.host, &rig.key, &args(&GOOD), &grant, T0 + 1)
+        .await
+        .expect("created");
+    for (pairs, word) in [
+        (
+            vec![("endpoint", "http://matrix.example.org")],
+            "account-create-endpoint",
+        ),
+        (vec![("way", "no-such-way")], "account-create-way"),
+        (
+            vec![("holder", "someone")],
+            "account-create-argument-unknown",
+        ),
+        (vec![], "account-create-argument-missing"),
+    ] {
+        let refused = update_account(
+            &rig.host,
+            &rig.key,
+            made.id,
+            made.revision,
+            &args(&pairs),
+            &grant,
+            T0 + 2,
+        )
+        .await
+        .expect_err("refused");
+        assert_eq!(refused.code(), word);
+    }
+    let row = rig
+        .host
+        .get("Account", made.id, &owner)
+        .await
+        .expect("seen");
+    assert_eq!(row.revision, made.revision, "nothing was written");
+    assert_eq!(value(&row.values, "endpoint"), "https://matrix.example.org");
+}
+
+#[tokio::test]
+async fn a_valid_change_moves_a_ready_account_back_to_unlinked() {
+    let rig = Rig::open(&rig_sheet("update-valid"), 1_000_000, T0)
+        .await
+        .expect("the sheet loads");
+    let owner = me(1);
+    let grant = owner.write().expect("a person's own hand");
+    let made = create_account(&rig.host, &rig.key, &args(&GOOD), &grant, T0 + 1)
+        .await
+        .expect("created");
+    // The module's own write makes the account ready (a later card: the word that leaves `unlinked`).
+    let ready = rig
+        .host
+        .module_write_update(
+            "Account",
+            made.id,
+            &rig.key,
+            made.revision,
+            &args(&[("status", "ready")]),
+            &grant,
+            T0 + 2,
+        )
+        .await
+        .expect("ready");
+    let changed = update_account(
+        &rig.host,
+        &rig.key,
+        made.id,
+        ready.revision,
+        &args(&[("endpoint", "https://Other.Example.org:443/api")]),
+        &grant,
+        T0 + 3,
+    )
+    .await
+    .expect("a valid change is written");
+    let row = rig
+        .host
+        .get("Account", made.id, &owner)
+        .await
+        .expect("seen");
+    assert_eq!(row.revision, changed.revision);
+    assert_eq!(value(&row.values, "status"), "unlinked");
+    assert_eq!(
+        value(&row.values, "endpoint"),
+        "https://other.example.org/api"
+    );
+}

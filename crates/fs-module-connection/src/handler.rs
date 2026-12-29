@@ -1,4 +1,5 @@
-//! The native word `account.create` as the module runs it: check the arguments, then write the record as the CALLER's own hand.
+//! The native words `account.create` and `account.update` as the module runs them: check the arguments, then write the record as the
+//! CALLER's own hand.
 //!
 //! Pattern: Command handler over the host's person-hand write. The host refuses a seat that is not a person's own hand
 //! (`actor-not-a-person`), fills the holder from the caller (`computed = "actor"`, never an argument) and writes only the
@@ -8,8 +9,9 @@ use std::fmt;
 
 use fs_core_door_client::WriteGrant;
 use fs_core_object_host::{Created, ModuleKey, ObjectHost, Refusal};
+use fs_object::ObjectId;
 
-use crate::{CreateRefusal, NewAccount};
+use crate::{ChangedAccount, CreateRefusal, NewAccount};
 
 /// The kind of the account in the sheet.
 const KIND: &str = "Account";
@@ -56,6 +58,26 @@ pub async fn create_account(
 ) -> Result<Created, AccountCreateError> {
     let account = NewAccount::check(arguments).map_err(AccountCreateError::Arguments)?;
     host.module_write_create(KIND, key, &account.given(), grant, now)
+        .await
+        .map_err(AccountCreateError::Host)
+}
+
+/// Changes `service`, `endpoint` or `way` of the caller's account `id` under the revision `expect` the caller saw, and moves the account back
+/// to `unlinked` in the same write (the credential must be confirmed again). The arguments are checked as the create word checks them.
+///
+/// # Errors
+/// [`AccountCreateError::Arguments`] for a refused argument (nothing is written), [`AccountCreateError::Host`] for the host's refusal.
+pub async fn update_account(
+    host: &ObjectHost,
+    key: &ModuleKey,
+    id: ObjectId,
+    expect: u64,
+    arguments: &[(String, String)],
+    grant: &WriteGrant<'_>,
+    now: i64,
+) -> Result<Created, AccountCreateError> {
+    let change = ChangedAccount::check(arguments).map_err(AccountCreateError::Arguments)?;
+    host.module_write_update(KIND, id, key, expect, &change.given(), grant, now)
         .await
         .map_err(AccountCreateError::Host)
 }
