@@ -25,3 +25,4 @@ What is left to complete this repo (English; public, no internal notes).
 - [ ] 29.12. The holder lost its Person reference target: when `computed = "actor"` and `word_written` come, the holder must be COMPUTED from the stamp (never given) and equal the owner column, with a row; until then no rights decision may read the holder (only the owner column).
 - [ ] swap the git revision dependency on `fs-connection-contract` for the registry version once the contract has its first tag
 - [ ] the `Transport` adapter of the client head: connects only to the judged list, opens the lease for this exchange only and sends it to the account's host only, keeps proxies off, TLS on with SNI = the origin host, bounds the reply in bytes and time
+- [ ] the head of the native create word carries a row proving that a GENERIC create is refused (the records set still names `create`, and the holder is required and read only)
