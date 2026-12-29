@@ -22,3 +22,4 @@ What is left to complete this repo (English; public, no internal notes).
 - [ ] limiter K2: evict full idle buckets (the map grows by key and class without end)
 - [ ] limiter K3: the door card says how the `&mut Limiter` is shared (one lock, the order of `admit` and the send)
 - [ ] limiter K4: a sheet or profile change must not build a fresh `Limiter` with full buckets (that would loosen every limit by resetting it): carry the buckets over with the tokens capped at the new burst, with a row
+- [ ] 29.12. The holder lost its Person reference target: when `computed = "actor"` and `word_written` come, the holder must be COMPUTED from the stamp (never given) and equal the owner column, with a row; until then no rights decision may read the holder (only the owner column).
