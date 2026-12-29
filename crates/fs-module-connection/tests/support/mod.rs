@@ -14,7 +14,7 @@ pub fn rig_sheet(test: &str) -> std::path::PathBuf {
         .replace("basic = \"key\"", "basic = \"text\"")
         .replace(
             "{ name = \"holder\", basic = \"reference\", target = \"Person\", required = true, read_only = true,",
-            "{ name = \"holder\", basic = \"reference\", target = \"Person\", required = true, read_only = true, computed = \"actor\",",
+            "{ name = \"holder\", basic = \"text\", required = true, read_only = true, computed = \"actor\",",
         )
         .replace(
             "names = \"name\"\n",
