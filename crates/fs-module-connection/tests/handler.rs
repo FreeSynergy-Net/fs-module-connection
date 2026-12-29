@@ -179,3 +179,62 @@ async fn a_platform_owner_that_is_gone_and_one_that_is_unseen_get_the_same_answe
         "an unseen and a missing platformOwner must answer alike"
     );
 }
+
+#[tokio::test]
+async fn the_holder_is_the_caller_and_the_record_belongs_to_that_same_person_only() {
+    // L2 (A2 13366): the per-owner unique key is a per-holder key only because the holder is the caller. Observable here: the holder
+    // value is written by the word (never an argument), the record is seen by its holder only, and the second person's record of the
+    // same name is their own record, unseen by the first.
+    let rig = Rig::open(&rig_sheet("holder-owner"), 1_000_000, T0)
+        .await
+        .expect("the sheet loads");
+    let (first, second) = (me(1), me(2));
+    let made_first = create_account(
+        &rig.host,
+        &rig.key,
+        &args(&GOOD),
+        &first.write().expect("a person's own hand"),
+        T0 + 1,
+    )
+    .await
+    .expect("the first person creates their account");
+    let made_second = create_account(
+        &rig.host,
+        &rig.key,
+        &args(&GOOD),
+        &second.write().expect("a person's own hand"),
+        T0 + 2,
+    )
+    .await
+    .expect("the second person creates their own account of the same name");
+    assert_ne!(made_first.id, made_second.id);
+    let row_first = rig
+        .host
+        .get("Account", made_first.id, &first)
+        .await
+        .expect("the holder sees it");
+    let row_second = rig
+        .host
+        .get("Account", made_second.id, &second)
+        .await
+        .expect("the second holder sees theirs");
+    let holder = |row: &fs_core_object_host::RecordRow| {
+        row.values
+            .iter()
+            .find(|(name, _)| name == "holder")
+            .map(|(_, value)| value.clone())
+    };
+    let (holder_first, holder_second) = (holder(&row_first), holder(&row_second));
+    assert!(holder_first.is_some() && holder_second.is_some(), "the word writes the holder");
+    assert_ne!(holder_first, holder_second, "each holder is the caller of their own create");
+    for (id, stranger) in [(made_first.id, &second), (made_second.id, &first)] {
+        assert_eq!(
+            rig.host
+                .get("Account", id, stranger)
+                .await
+                .unwrap_err()
+                .code(),
+            "record-unseen"
+        );
+    }
+}
