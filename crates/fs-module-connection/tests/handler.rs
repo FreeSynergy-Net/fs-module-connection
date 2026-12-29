@@ -20,7 +20,8 @@ fn rig_sheet(test: &str) -> std::path::PathBuf {
         .replace("basic = \"key\"", "basic = \"text\"")
         .replace(
             "{ name = \"holder\", basic = \"reference\", target = \"Person\", required = true, read_only = true,",
-            "{ name = \"holder\", basic = \"reference\", target = \"Person\", required = true, read_only = true, computed = \"actor\",",
+            // The host fills a `computed = \"actor\"` column with the caller's id as TEXT: it cannot be a reference column (finding in the CHECKLIST).
+            "{ name = \"holder\", basic = \"text\", required = true, read_only = true, computed = \"actor\",",
         )
         .replace(
             "names = \"name\"\n",
