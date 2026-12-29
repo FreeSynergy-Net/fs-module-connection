@@ -11,4 +11,4 @@ publish = false
 
 [dependencies]
 # A git revision until the contract has its first tag (the tag follows the proof that this module compiles against it).
-fs-connection-contract = { git = "https://github.com/FreeSynergy-Net/fs-connection-root", rev = "c1f646ee91a5906b8117e284d35d9673a48c1cbb" }
+fs-connection-contract = { git = "https://github.com/FreeSynergy-Net/fs-connection-root", rev = "6d0117cd682c9c5e8bac41372c6dc1c08da2eacb" }

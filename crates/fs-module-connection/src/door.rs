@@ -65,13 +65,13 @@ impl<'a> Door<'a> {
         }
     }
 
+    /// The path the endpoint stores (path and query; the contract refuses a fragment); the root when it names none.
     fn first_path(&self) -> String {
         let written = self.endpoint.path();
-        let without_fragment = written.split('#').next().unwrap_or("");
-        if without_fragment.is_empty() {
+        if written.is_empty() {
             "/".to_owned()
         } else {
-            without_fragment.to_owned()
+            written.to_owned()
         }
     }
 }
