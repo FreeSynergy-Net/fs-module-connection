@@ -15,6 +15,7 @@ fn rig_sheet() -> std::path::PathBuf {
         std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../commands.toml"))
             .expect("the sheet is readable");
     let sheet = sheet
+        .replace("\r\n", "\n")
         .replace(
             "{ name = \"holder\", basic = \"reference\", target = \"Person\", required = true, read_only = true,",
             "{ name = \"holder\", basic = \"reference\", target = \"Person\", required = true, read_only = true, computed = \"actor\",",
