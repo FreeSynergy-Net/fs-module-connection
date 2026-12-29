@@ -127,3 +127,34 @@ async fn a_generic_create_of_an_account_is_refused() {
         refused.code()
     );
 }
+
+#[tokio::test]
+async fn a_generic_update_cannot_write_the_columns_only_the_native_word_writes() {
+    let rig = Rig::open(&rig_sheet("update"), 1_000_000, T0)
+        .await
+        .expect("the sheet loads");
+    let owner = me(1);
+    let grant = owner.write().expect("a person's own hand");
+    let made = create_account(&rig.host, &rig.key, &args(&GOOD), &grant, T0 + 1)
+        .await
+        .expect("the native word writes holder and status");
+    for column in ["holder", "status", "penalisedUntil"] {
+        let refused = rig
+            .host
+            .update(
+                "Account",
+                made.id,
+                made.revision,
+                &[(column.to_owned(), "x".to_owned())],
+                &grant,
+                T0 + 2,
+            )
+            .await
+            .expect_err("a generic update may not write this column");
+        assert!(
+            ["field-read-only", "word-not-offered"].contains(&refused.code()),
+            "{column}: {}",
+            refused.code()
+        );
+    }
+}
