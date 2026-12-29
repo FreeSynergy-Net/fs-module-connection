@@ -62,6 +62,8 @@ fn a_location_that_leaves_the_origin_is_refused() {
         "https://api.example.org@evil.example/x",
         "https://127.0.0.1/x",
         "https://api.example.org\\@evil.example/",
+        "https://api.example.org//evil.example/x",
+        "https://api.example.org:443//evil.example/x",
     ] {
         let mut p = policy(3);
         assert_eq!(p.follow(location), Err(Reason::Redirect), "{location}");

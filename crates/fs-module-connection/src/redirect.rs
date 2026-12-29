@@ -76,7 +76,8 @@ impl RedirectPolicy {
             let same = !host.contains('@')
                 && host.eq_ignore_ascii_case(&self.origin.host)
                 && port == self.origin.port;
-            return (same && tail.starts_with('/')).then_some(tail);
+            // the same rule as a relative location: one leading slash, never `//` (a path of `//host` is read as a host by a proxy or a client)
+            return (same && tail.starts_with('/') && !tail.starts_with("//")).then_some(tail);
         }
         // A relative location: one leading slash, not a scheme-relative `//host`.
         (location.starts_with('/') && !location.starts_with("//")).then_some(location)
