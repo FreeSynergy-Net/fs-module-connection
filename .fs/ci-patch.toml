@@ -1,0 +1,6 @@
+# CI patch by sha (tool step for a branch; NEVER on a landing head): the contract by its released tag commit until the index holds it.
+[registries.freesynergy]
+index = "https://github.com/FreeSynergy-Net/fs-crates"
+
+[patch.freesynergy]
+fs-connection-contract = { git = "https://github.com/FreeSynergy-Net/fs-connection-root", rev = "8a504ead0468584eb19ec513e2be5acdb3d15e13" }
