@@ -17,3 +17,4 @@ What is left to complete this repo (English; public, no internal notes).
 - [ ] hosts are stored as punycode (ASCII) before `Origin::new`; the endpoint of the contract already refuses anything else
 - [ ] the status of a new account: it is required and read only, so the native create word writes `unlinked`, with a row
 - [ ] `way` becomes a closed choice of the ways the kinds serve (`public` = no credential) once the served ways are known; until then it is a free key that no code acts on before the contract check
+- [ ] the kind `account` gets `word_written = ["holder", "status", "penalisedUntil"]` in the SAME head as the native create word (holder = the caller, never an argument; the status written `unlinked`) and once `fs-blueprint commands` knows the attribute (today it answers `unknown field word_written`); until then the generic create is not offered (`words` has no `create`) and nothing writes the three read-only fields

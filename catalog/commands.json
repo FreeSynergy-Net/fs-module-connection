@@ -118,10 +118,6 @@
       "words": [
         {
           "human_only": true,
-          "word": "create"
-        },
-        {
-          "human_only": true,
           "word": "update"
         },
         {

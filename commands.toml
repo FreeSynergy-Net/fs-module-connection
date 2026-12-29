@@ -21,10 +21,9 @@ object = "Account"
 names = "name"
 label = "account.account"
 extends = ["Object"]
-# create, update, delete into the trash, restore, purge, plus the reads they include; the versions keep the history of an endpoint or way change.
+# update, delete into the trash, restore, purge, plus the reads they include; the versions keep the history of an endpoint or way change. No generic create: the holder is read only, so creating an account is the module's own native word (a card).
 sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.trash", "version" = 1 }, { "set" = "records.versions", "version" = 1 }]
 words = [
-  { word = "create", human_only = true },
   { word = "update", human_only = true },
   { word = "delete", human_only = true, expect = "required", ask = "account.ask.delete" },
 ]
