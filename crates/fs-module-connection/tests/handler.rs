@@ -172,10 +172,17 @@ async fn the_name_is_unique_per_holder_and_two_creates_at_once_store_one() {
         create_account(&rig.host, &rig.key, &given, &grant, T0 + 1),
     );
     let (stored, refused): (Vec<_>, Vec<_>) = [first, second].into_iter().partition(Result::is_ok);
-    assert_eq!(stored.len(), 1, "exactly one of two parallel creates is stored");
+    assert_eq!(
+        stored.len(),
+        1,
+        "exactly one of two parallel creates is stored"
+    );
     assert_eq!(refused.len(), 1);
     assert_eq!(
-        refused[0].as_ref().expect_err("the second is refused").code(),
+        refused[0]
+            .as_ref()
+            .expect_err("the second is refused")
+            .code(),
         "value-taken"
     );
     // The same name later by the same holder is still taken; another holder may use the same name (their own index).
@@ -205,8 +212,7 @@ async fn a_platform_owner_that_is_gone_and_one_that_is_unseen_get_the_same_answe
         let mut with_owner = GOOD.to_vec();
         with_owner.push(("platformOwner", target));
         with_owner[0] = ("name", if n == 0 { "owner-a" } else { "owner-b" });
-        let result = create_account(&rig.host, &rig.key, &args(&with_owner), &grant, T0 + 1)
-            .await;
+        let result = create_account(&rig.host, &rig.key, &args(&with_owner), &grant, T0 + 1).await;
         codes.push(result.map(|_| ()).map_err(|e| e.code().to_owned()));
     }
     assert_eq!(
