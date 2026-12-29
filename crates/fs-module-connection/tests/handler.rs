@@ -182,7 +182,7 @@ async fn a_platform_owner_that_is_gone_and_one_that_is_unseen_get_the_same_answe
 
 #[tokio::test]
 async fn the_holder_is_the_caller_and_the_record_belongs_to_that_same_person_only() {
-    // L2 (A2 13366): the per-owner unique key is a per-holder key only because the holder is the caller. Observable here: the holder
+    // Holder is the caller: the per-owner unique key is a per-holder key only because the holder is the caller. Observable here: the holder
     // value is written by the word (never an argument), the record is seen by its holder only, and the second person's record of the
     // same name is their own record, unseen by the first.
     let rig = Rig::open(&rig_sheet("holder-owner"), 1_000_000, T0)
