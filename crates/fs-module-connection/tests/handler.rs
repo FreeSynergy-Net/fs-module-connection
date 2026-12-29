@@ -123,3 +123,59 @@ async fn a_generic_create_of_an_account_is_refused() {
         refused.code()
     );
 }
+
+#[tokio::test]
+async fn the_name_is_unique_per_holder_and_two_creates_at_once_store_one() {
+    let rig = Rig::open(&rig_sheet("unique"), 1_000_000, T0)
+        .await
+        .expect("the sheet loads");
+    let owner = me(1);
+    let grant = owner.write().expect("a person's own hand");
+    let given = args(&GOOD);
+    let (first, second) = tokio::join!(
+        create_account(&rig.host, &rig.key, &given, &grant, T0 + 1),
+        create_account(&rig.host, &rig.key, &given, &grant, T0 + 1),
+    );
+    let (stored, refused): (Vec<_>, Vec<_>) = [first, second].into_iter().partition(Result::is_ok);
+    assert_eq!(stored.len(), 1, "exactly one of two parallel creates is stored");
+    assert_eq!(refused.len(), 1);
+    assert_eq!(
+        refused[0].as_ref().expect_err("the second is refused").code(),
+        "value-taken"
+    );
+    // The same name later by the same holder is still taken; another holder may use the same name (their own index).
+    let again = create_account(&rig.host, &rig.key, &args(&GOOD), &grant, T0 + 2)
+        .await
+        .expect_err("the name is taken by the same holder");
+    assert_eq!(again.code(), "value-taken");
+    let other = me(2);
+    let other_grant = other.write().expect("a person's own hand");
+    create_account(&rig.host, &rig.key, &args(&GOOD), &other_grant, T0 + 3)
+        .await
+        .expect("another holder may use the same name");
+}
+
+#[tokio::test]
+async fn a_platform_owner_that_is_gone_and_one_that_is_unseen_get_the_same_answer() {
+    let rig = Rig::open(&rig_sheet("platform-owner"), 1_000_000, T0)
+        .await
+        .expect("the sheet loads");
+    let owner = me(1);
+    let grant = owner.write().expect("a person's own hand");
+    // A person the caller does not see (exists in the host's world) and an id that exists nowhere: ONE answer, no oracle.
+    let unseen = "urn:uuid:01927f00-0000-7000-8000-0000000000a2";
+    let gone = "urn:uuid:01927f00-0000-7000-8000-0000000000ff";
+    let mut codes = Vec::new();
+    for (n, target) in [unseen, gone].into_iter().enumerate() {
+        let mut with_owner = GOOD.to_vec();
+        with_owner.push(("platformOwner", target));
+        with_owner[0] = ("name", if n == 0 { "owner-a" } else { "owner-b" });
+        let result = create_account(&rig.host, &rig.key, &args(&with_owner), &grant, T0 + 1)
+            .await;
+        codes.push(result.map(|_| ()).map_err(|e| e.code().to_owned()));
+    }
+    assert_eq!(
+        codes[0], codes[1],
+        "an unseen and a missing platformOwner must answer alike"
+    );
+}
