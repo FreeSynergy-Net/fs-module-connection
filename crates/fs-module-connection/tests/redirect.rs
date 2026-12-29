@@ -97,3 +97,11 @@ fn a_refused_location_does_not_use_up_a_hop() {
         "the one allowed hop is still there"
     );
 }
+
+#[test]
+fn a_fragment_of_the_location_is_cut_before_the_transport_sees_it() {
+    let mut p = policy(3);
+    assert_eq!(p.follow("/a#frag"), Ok("/a"));
+    assert_eq!(p.follow("https://api.example.org/b?x=1#frag"), Ok("/b?x=1"));
+    assert_eq!(p.follow("/c#"), Ok("/c"));
+}
