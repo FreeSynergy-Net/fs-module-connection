@@ -12,6 +12,8 @@ pub fn rig_sheet(test: &str) -> std::path::PathBuf {
     let sheet = sheet
         .replace("\r\n", "\n")
         .replace("basic = \"key\"", "basic = \"text\"")
+        // The rig holds no base kind `Object` (the host of this head answers `parent-unknown`): the kind stands alone here.
+        .replace("extends = [\"Object\"]\n", "")
         .replace(
             "{ name = \"holder\", basic = \"reference\", target = \"Person\", required = true, read_only = true,",
             "{ name = \"holder\", basic = \"text\", required = true, read_only = true, computed = \"actor\",",
