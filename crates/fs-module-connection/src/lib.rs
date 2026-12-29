@@ -10,16 +10,16 @@
 #![warn(clippy::pedantic)]
 
 mod address;
-mod limiter;
 mod door;
+mod limiter;
 mod reason;
 mod redirect;
 mod resolve;
 mod wire;
 
 pub use address::judge;
-pub use limiter::{Admit, Limit, LimitSheet, Limiter};
 pub use door::{Door, Reply, Transport};
+pub use limiter::{Admit, Limit, LimitSheet, Limiter};
 pub use reason::Reason;
 pub use redirect::{MAX_REDIRECTS, Origin, RedirectPolicy};
 pub use resolve::{Resolver, resolve_checked};

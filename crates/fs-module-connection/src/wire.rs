@@ -3,7 +3,7 @@
 //! Pattern: Adapter - the module's reasons become the contract's refusal codes at the one place where an answer leaves the door, so
 //! a kind sees only the contract's closed set and never an address or a host.
 
-use fs_connection_contract::{Refusal, RefusalCode};
+use fs_core_connections::{Refusal, RefusalCode};
 
 use super::Reason;
 

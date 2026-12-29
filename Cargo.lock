@@ -3,13 +3,13 @@
 version = 4
 
 [[package]]
-name = "fs-connection-contract"
-version = "0.1.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-connection-root?rev=8a504ead0468584eb19ec513e2be5acdb3d15e13#8a504ead0468584eb19ec513e2be5acdb3d15e13"
+name = "fs-core-connections"
+version = "0.2.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-core-connections?rev=92cf26bef0384f9f892ae5fef77855b7b664c7e0#92cf26bef0384f9f892ae5fef77855b7b664c7e0"
 
 [[package]]
 name = "fs-module-connection"
 version = "0.1.0"
 dependencies = [
- "fs-connection-contract",
+ "fs-core-connections",
 ]

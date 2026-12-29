@@ -8,7 +8,7 @@
 
 use std::net::IpAddr;
 
-use fs_connection_contract::{AccountId, Answer, EgressDoor, Refusal, Request, ServiceEndpoint};
+use fs_core_connections::{AccountId, Answer, EgressDoor, Refusal, Request, ServiceEndpoint};
 
 use super::{Origin, RedirectPolicy, Resolver, resolve_checked};
 

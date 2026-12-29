@@ -10,4 +10,4 @@ rust-version.workspace = true
 publish = false
 
 [dependencies]
-fs-connection-contract.workspace = true
+fs-core-connections.workspace = true

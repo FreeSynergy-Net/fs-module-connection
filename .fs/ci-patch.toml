@@ -1,0 +1,6 @@
+# Patch file for the patch-by-sha CI of fs-module-connection: the neighbour crates by pushed sha, until the index carries them.
+[registries.freesynergy]
+index = "https://github.com/FreeSynergy-Net/fs-crates"
+
+[patch.freesynergy]
+fs-core-connections = { git = "https://github.com/FreeSynergy-Net/fs-core-connections", rev = "92cf26bef0384f9f892ae5fef77855b7b664c7e0" }

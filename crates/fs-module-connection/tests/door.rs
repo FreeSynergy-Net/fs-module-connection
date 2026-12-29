@@ -5,7 +5,7 @@
 use std::cell::{Cell, RefCell};
 use std::net::IpAddr;
 
-use fs_connection_contract::{
+use fs_core_connections::{
     Ability, AccountId, Answer, EgressDoor, Refusal, RefusalCode, Request, ServiceEndpoint,
 };
 use fs_module_connection::{Door, Origin, Reason, Reply, Resolver, Transport};

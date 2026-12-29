@@ -1,5 +1,5 @@
 # Source of catalog/commands.json (`fs-blueprint commands`, never edited by hand). One kind: the ACCOUNT, our record at an outside service
-# (the contract `fs-connection-contract`: checked values, the egress door; the module owns the record, the owner-only rule and the consent).
+# (the contract `fs-core-connections`: checked values, the egress door; the module owns the record, the owner-only rule and the consent).
 # No `source` kind: a data source is a repository whose account has the way `public` (no credential). The record holds a REFERENCE to a
 # vault lease, never a secret; the endpoint is the contract's checked address (no userinfo, no fragment, no IP literal).
 # Human-only (door, enforced once): creating an account, changing it (endpoint, way, credential reference, holder), deleting it. An AI or
