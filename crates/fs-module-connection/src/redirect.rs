@@ -59,6 +59,8 @@ impl RedirectPolicy {
     }
 
     fn same_origin_path<'a>(&self, location: &'a str) -> Option<&'a str> {
+        // a fragment is no part of the request: it is cut here, so the transport never sees one
+        let location = location.split('#').next().unwrap_or("");
         if location.is_empty() || !location.bytes().all(|b| b.is_ascii_graphic() && b != b'\\') {
             return None;
         }

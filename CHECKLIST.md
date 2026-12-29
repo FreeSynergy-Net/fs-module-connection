@@ -24,5 +24,7 @@ What is left to complete this repo (English; public, no internal notes).
 - [ ] limiter K4: a sheet or profile change must not build a fresh `Limiter` with full buckets (that would loosen every limit by resetting it): carry the buckets over with the tokens capped at the new burst, with a row
 - [ ] 29.12. The holder lost its Person reference target: when `computed = "actor"` and `word_written` come, the holder must be COMPUTED from the stamp (never given) and equal the owner column, with a row; until then no rights decision may read the holder (only the owner column).
 - [ ] swap the git revision dependency on `fs-connection-contract` for the registry version once the contract has its first tag
+- [ ] swap the git revision dependency on `fs-connection-contract` for the registry version until the contract is in the index
 - [ ] the `Transport` adapter of the client head: connects only to the judged list, opens the lease for this exchange only and sends it to the account's host only, keeps proxies off, TLS on with SNI = the origin host, bounds the reply in bytes and time
 - [ ] the head of the native create word carries a row proving that a GENERIC create is refused (the records set still names `create`, and the holder is required and read only)
+- [ ] the `Transport` adapter states the method and body rule of a redirect: a body only on 307 and 308; on 301, 302 and 303 the request goes on without a body or is refused; a row in the adapter (the door resends what it was given on every hop today)
