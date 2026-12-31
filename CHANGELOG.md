@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## Unreleased
+
+- The registry of our crates is read from the sparse index of the Repository: the address in `.cargo/config.toml` is switched with the tool (`fs-ci pin-deps --registry`; the lock holds no registry source of ours, so it is untouched) and the check and windows callers name a tool revision that allows the sparse index; no package or version changes. (AI-assisted by Claude Sonnet 5.5)
+
 ## 0.1.0
 
 Working version, only lightly tested, may change.
